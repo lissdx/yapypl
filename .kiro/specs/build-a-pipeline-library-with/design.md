@@ -717,6 +717,11 @@ The test command is Requirement 9.1's `uv run pytest`, plus the `--locked` asser
 | `tests/_tracing/test_format.py` | 14.1–14.9 |
 | `tests/_core/test_formats.py` | 13.4, 13.5: the common format, the four kinds, log line quoting |
 
+Four criteria are checked by review, not by a test (audit of task 11.5, Yuri's decision, 2026-11-30):
+- 2.9, the library reads no attribute of a message. The privacy tests of 7.4 catch message content that reaches a span.
+- 7.5, the documentation states that exception messages written by handlers reach the trace: a check of text, not of behaviour.
+- 7.6 and 14.9, the library configures no tracer provider, exporter or propagator and sends nothing by itself: a test cannot prove that something is absent. Review checks that `src/` holds no such code.
+
 ## 12. Examples (Requirement 12)
 
 Each example is a script that runs from the repository root. Each:
