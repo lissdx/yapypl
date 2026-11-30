@@ -2,7 +2,7 @@
 
 Yet another Python pipeline: a small in-process pipeline library. A feeder, processors, splitters and a collector run concurrently and pass messages through streams; every handler call is traced with OpenTelemetry.
 
-Status: the spec is approved, and the library is being built task by task from [`.kiro/specs/build-a-pipeline-library-with/tasks.md`](.kiro/specs/build-a-pipeline-library-with/tasks.md). Until a module's task is done, the module holds only its purpose.
+Status: version 0.1.0, built from the approved spec in [`.kiro/specs/build-a-pipeline-library-with/`](.kiro/specs/build-a-pipeline-library-with/); every task of [`tasks.md`](.kiro/specs/build-a-pipeline-library-with/tasks.md) is done.
 
 Where everything lives: [`docs/PROJECT_MAP.md`](docs/PROJECT_MAP.md).
 
