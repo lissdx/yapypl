@@ -40,6 +40,15 @@ Each check is configured in `pyproject.toml` and proves the absence of violation
 
 Requirement 13 (no magic strings; standard message formats) has no automated check; the review of every change checks it.
 
+GitHub Actions runs `uv sync --locked` and the five check commands above on every pull request and every push to `main` ([`.github/workflows/checks.yml`](.github/workflows/checks.yml)).
+
+A version of the library is a git tag `vX.Y.Z` on `main`. Another project lists `yapypl` in its `dependencies` and takes a version through uv's git source:
+
+```toml
+[tool.uv.sources]
+yapypl = { git = "https://github.com/lissdx/yapypl", tag = "v0.1.0" }
+```
+
 ## Tracing
 
 Each message produced by the feeder gets its own trace, even when an application span is current when `run()` starts. No span covers the whole pipeline run.

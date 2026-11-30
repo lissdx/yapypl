@@ -11,6 +11,9 @@ yapypl/
 ├── uv.lock
 ├── .python-version
 ├── .gitignore
+├── .github/
+│   └── workflows/
+│       └── checks.yml
 ├── .kiro/
 │   ├── steering/
 │   │   ├── architecture.md
@@ -95,6 +98,7 @@ yapypl/
 | `uv.lock` | The exact versions of the dependencies | Written by `uv`; keeps every install the same |
 | `.python-version` | The Python version of the project | Read by `uv` to pick the interpreter |
 | `.gitignore` | What git does not track: Python build output and the local environment | Keeps `.venv` and caches out of git |
+| `.github/workflows/checks.yml` | The GitHub Actions workflow that sets up the environment and runs the five checks of `README.md` | Runs on every pull request and every push to `main` |
 | `.kiro/steering/` | The project's rules: `architecture.md` (module boundaries, ownership, checks), `python.md` (their Python binding), `implementation-rules.md` (how an agent works on a task and reports) | Read by every agent before it writes a spec, a design or code |
 | `.kiro/specs/` | The specs, written with Kiro Spec Builder, one folder per feature: `requirements.md`, `design.md`, `tasks.md` | The rules the code follows; read a feature's spec before building or changing it |
 | `docs/PROJECT_MAP.md` | This map | Where everything lives |
