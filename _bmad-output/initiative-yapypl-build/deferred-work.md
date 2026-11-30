@@ -18,11 +18,14 @@
 - source_plan: `_bmad-output/initiative-yapypl-build/plan-task-7-feeder-stage.md`
   summary: Clarify whether the memory allowance permits the previous sent-message reference during the next handler call (potential medium impact, unverified).
   evidence: Feeder locals step/envelope alias the previous message while the next call runs; the existing processor retains its previous result similarly. The approved loops prescribe this behavior. A strict per-stage reading may conflict with the nonfunctional bound; deciding the allowance settles the claim, and enforcing it across both locations requires implementation-rule-3 authorization.
+  resolved: 2026-11-30. Yuri's decision: no change. The reference is to the same message object the next stage already holds, not a copy; at most one sent message per stage stays alive a little longer, which the memory bound allows.
 
 - source_plan: `_bmad-output/initiative-yapypl-build/plan-task-7-feeder-stage.md`
   summary: Decide whether cancelled feeders must deterministically clean up suspended resource-owning iterators.
   evidence: The stage retains its iterator after cancellation and closes only its producer as designed. Iterator has no close contract; adding cleanup needs decisions about optional close support, worker-thread execution and cleanup failures. Task 7 implements the approved lifecycle without inventing those policies.
+  resolved: 2026-11-30. Yuri's decision: no change. The handler contract has no close; the application owns its iterator's resources, and Python closes a dropped generator when it is collected.
 
 - source_plan: `_bmad-output/initiative-yapypl-build/plan-task-7-feeder-stage.md`
   summary: Consider strengthening the existing shared exception-event assertions to check the standard event name and keys.
   evidence: The unchanged records_exception helper extracted from processor tests checks one event and expected type/message/traceback values, but accepts those values under arbitrary keys. This predates task 7; use an agreed owner for OpenTelemetry standard keys when strengthening the authoritative tracing assertions.
+  resolved: 2026-11-30. Yuri's decision: no change in this build. The helper checks the recorded type, message and traceback; checking the standard keys is a test improvement, not a defect.
