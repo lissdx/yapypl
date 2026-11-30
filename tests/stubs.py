@@ -262,3 +262,45 @@ class BlockingProcessor(UpperProcessor):
         if self._error is not None:
             raise self._error
         return super().handle(message)
+
+
+class RecordingFeeder(ListFeeder):
+    """Record the thread and current span separately for produce and every iterator step."""
+
+    def __init__(self, messages: Sequence[StubMessage], *, name: str, description: str) -> None:
+        """Keep the messages and start with no observations."""
+        super().__init__(messages, name=name, description=description)
+        self.produce_thread_idents: list[int] = []
+        self.produce_span_contexts: list[SpanContext] = []
+        self.step_thread_idents: list[int] = []
+        self.step_span_contexts: list[SpanContext] = []
+
+    def produce(self) -> Iterator[StubMessage]:
+        """Record the non-generator call and return an iterator that records each step."""
+        self.produce_thread_idents.append(threading.get_ident())
+        self.produce_span_contexts.append(trace.get_current_span().get_span_context())
+        return self._steps(super().produce())
+
+    def _steps(self, messages: Iterator[StubMessage]) -> Iterator[StubMessage]:
+        """Record every advancement, including the step that exhausts the iterator."""
+        while True:
+            self.step_thread_idents.append(threading.get_ident())
+            self.step_span_contexts.append(trace.get_current_span().get_span_context())
+            try:
+                message = next(messages)
+            except StopIteration:
+                return
+            yield message
+
+
+class RaisingProduceFeeder(FeederHandler[StubMessage]):
+    """A feeder whose non-generator produce call raises before returning an iterator."""
+
+    def __init__(self, error: Exception, *, name: str, description: str) -> None:
+        """Keep the exception that produce raises."""
+        super().__init__(name=name, description=description)
+        self._error = error
+
+    def produce(self) -> Iterator[StubMessage]:
+        """Raise directly, without returning an iterator."""
+        raise self._error

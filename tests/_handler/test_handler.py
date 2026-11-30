@@ -25,7 +25,9 @@ from ..stubs import (
     RaisingCollector,
     RaisingFeeder,
     RaisingProcessor,
+    RaisingProduceFeeder,
     RaisingSplitter,
+    RecordingFeeder,
     RecordingProcessor,
     StubMessage,
     UpperProcessor,
@@ -82,6 +84,8 @@ STUBS: list[tuple[type[Handler], Callable[..., Handler]]] = [
     (FeederHandler, partial(BlockingFeeder, MESSAGES)),
     (ProcessorHandler, RecordingProcessor),
     (ProcessorHandler, BlockingProcessor),
+    (FeederHandler, partial(RecordingFeeder, MESSAGES)),
+    (FeederHandler, partial(RaisingProduceFeeder, ERROR)),
 ]
 
 CREATORS = [create for _, create in STUBS]

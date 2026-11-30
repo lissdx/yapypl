@@ -7,11 +7,11 @@ import anyio
 import pytest
 from anyio import to_thread
 
-from yapypl._stage import Consumer, Envelope, ProcessorStage, Producer, RunControl
+from yapypl._stage import Consumer, Envelope, FeederStage, ProcessorStage, Producer, RunControl
 from yapypl._stage._stage import Stage
 from yapypl._tracing import SpanAttribute, carrier_of, end_outer_span, open_outer_span, tracer_for
 
-from ..stubs import BlockingProcessor, StubMessage, UpperProcessor
+from ..stubs import BlockingFeeder, BlockingProcessor, StubMessage, UpperProcessor
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Iterable, Iterator
@@ -21,7 +21,7 @@ if TYPE_CHECKING:
     from opentelemetry.sdk.trace import ReadableSpan, TracerProvider
     from opentelemetry.trace import Span, SpanContext
 
-    from yapypl._handler import ProcessorHandler
+    from yapypl._handler import FeederHandler, ProcessorHandler
 
     from ..conftest import ProviderAndExporter
 
@@ -69,7 +69,7 @@ class StageRun:
     therefore stops the stage and not the test, which plays the two neighbouring stages.
     """
 
-    def __init__(self, stage: ProcessorStage, control: RunControl) -> None:
+    def __init__(self, stage: Stage[Any], control: RunControl) -> None:
         """Bind the control to a new scope; the run has neither returned nor been cancelled yet."""
         self._stage = stage
         self.scope = anyio.CancelScope()
@@ -89,7 +89,7 @@ class StageRun:
 
 
 class Harness:
-    """One processor stage with the stage index 1 between the two streams of a test.
+    """A processor between two streams, or a feeder with only the result stream.
 
     The test feeds the stage through ``feeding`` and takes what the stage sends on from
     ``receiving``. Neither stream has a buffer. ``control`` is the run control of the stage, and
@@ -123,6 +123,18 @@ class Harness:
     def run_of(self, handler: ProcessorHandler[Any, Any]) -> StageRun:
         """Return a run of the stage of a handler, not started yet, with the control bound to it."""
         return StageRun(self.stage_of(handler), self.control)
+
+    def feeder_run_of(self, handler: FeederHandler[Any]) -> StageRun:
+        """Return an unstarted feeder run with the control bound to its cancel scope."""
+        stage = FeederStage(
+            handler,
+            index=0,
+            pipeline_name=PIPELINE_NAME,
+            tracer=self._tracer,
+            control=self.control,
+            producer=Producer(self._result_send),
+        )
+        return StageRun(stage, self.control)
 
     def idle_stage(self, *, consumer: bool, producer: bool) -> IdleStage:
         """Return a stage whose loop does nothing, with only the stream ends that are asked for."""
@@ -164,6 +176,16 @@ class Harness:
             if span.attributes is not None and SpanAttribute.HANDLER_ROLE in span.attributes
         ]
 
+    def outer_spans(self) -> list[ReadableSpan]:
+        """Return finished outer spans in the order they ended."""
+        return [
+            span
+            for span in self.finished_spans()
+            if span.attributes is not None
+            and SpanAttribute.PIPELINE_NAME in span.attributes
+            and SpanAttribute.HANDLER_ROLE not in span.attributes
+        ]
+
     def stage_waits_to_receive(self) -> bool:
         """Tell whether the stage waits for an envelope of the feeding producer."""
         return bool(self._feed_send.statistics().tasks_waiting_receive)
@@ -191,7 +213,7 @@ class Harness:
 
 @pytest.fixture
 def harness(span_exporter: ProviderAndExporter) -> Iterator[Harness]:
-    """Yield the harness of one processor stage; close the four stream ends after the test."""
+    """Yield the harness of one stage; close the four stream ends after the test."""
     feed_send, feed_receive = anyio.create_memory_object_stream[Envelope](BUFFER_SIZE)
     result_send, result_receive = anyio.create_memory_object_stream[Envelope](BUFFER_SIZE)
     with feed_send, feed_receive, result_send, result_receive:
@@ -229,7 +251,7 @@ async def until(condition: Callable[[], bool]) -> None:
         await anyio.sleep(POLL_SECONDS)
 
 
-async def entered(processor: BlockingProcessor) -> bool:
+async def entered(processor: BlockingProcessor | BlockingFeeder) -> bool:
     """Wait until a call of the blocking processor has started; tell whether one has.
 
     The wait is in a worker thread and ends after the deadline of the tests at the latest.

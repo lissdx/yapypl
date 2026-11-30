@@ -14,3 +14,15 @@
   summary: Design §6.4 writes the `invoke` of the processor, splitter and collector loops as a `lambda` over the loop variable, such as `lambda: handler.handle(envelope.message)`, which Ruff B023 rejects; `_processor.py` uses `functools.partial(self._handler.handle, envelope.message)` instead.
   evidence: Probe on 2026-11-30 with the pinned Ruff and the project's configuration. A lambda over the loop variable, passed to an awaited call in the loop body, gives `B023 Function definition does not bind loop variable`; the `partial` form passes. Tasks 8 and 9 implement the splitter and collector loops of the same section. Needs Yuri's decision before task 8: reword §6.4 to the `partial` form, or keep its text as a sketch.
   resolved: 2026-11-30. Yuri's decision: design §6.4 writes the processor's `invoke` as `functools.partial(handler.handle, envelope.message)`, as `_processor.py` does.
+
+- source_plan: `_bmad-output/initiative-yapypl-build/plan-task-7-feeder-stage.md`
+  summary: Clarify whether the memory allowance permits the previous sent-message reference during the next handler call (potential medium impact, unverified).
+  evidence: Feeder locals step/envelope alias the previous message while the next call runs; the existing processor retains its previous result similarly. The approved loops prescribe this behavior. A strict per-stage reading may conflict with the nonfunctional bound; deciding the allowance settles the claim, and enforcing it across both locations requires implementation-rule-3 authorization.
+
+- source_plan: `_bmad-output/initiative-yapypl-build/plan-task-7-feeder-stage.md`
+  summary: Decide whether cancelled feeders must deterministically clean up suspended resource-owning iterators.
+  evidence: The stage retains its iterator after cancellation and closes only its producer as designed. Iterator has no close contract; adding cleanup needs decisions about optional close support, worker-thread execution and cleanup failures. Task 7 implements the approved lifecycle without inventing those policies.
+
+- source_plan: `_bmad-output/initiative-yapypl-build/plan-task-7-feeder-stage.md`
+  summary: Consider strengthening the existing shared exception-event assertions to check the standard event name and keys.
+  evidence: The unchanged records_exception helper extracted from processor tests checks one event and expected type/message/traceback values, but accepts those values under arbitrary keys. This predates task 7; use an agreed owner for OpenTelemetry standard keys when strengthening the authoritative tracing assertions.

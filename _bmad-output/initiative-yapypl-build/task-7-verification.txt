@@ -1,0 +1,75 @@
+Task 7 implementer verification — 2026-11-30
+Baseline: 24d2e495d56fb6c2c3dc070791e21344c3d5e349
+
+Commands used uv run --locked --no-cache from the repository root.
+--no-cache avoids the sandbox-inaccessible default uv cache; dependencies were unchanged.
+
+Extraction:
+- pytest tests/_stage/test_processor.py before extraction: 27 passed (0.43s).
+- pytest tests/_stage/test_processor.py after extraction: 27 passed (0.46s).
+- Every processor test function is AST-identical to HEAD, including all assertions.
+- Extraction-only patch: task-7-harness-extraction.patch. It contains only the
+  original shared support extraction and processor imports/removals; later feeder
+  harness extensions are deliberately excluded.
+
+Feeder red/green:
+- pytest tests/_stage/test_feeder.py before production implementation: exit 2,
+  one collection error: ImportError: cannot import name FeederStage from yapypl._stage.
+  The production file still contained only its placeholder docstring.
+- pytest tests/_stage/test_feeder.py after implementation: 13 passed (0.06s).
+
+Final V:
+- ruff format --check: exit 0; 35 files already formatted.
+- ruff check: exit 0; all checks passed.
+- pyright: exit 0; 0 errors, 0 warnings, 0 informations.
+- lint-imports: exit 0; all 3 contracts kept, 0 broken.
+- pytest: exit 0; 265 passed (0.78s), including 27 processor and 13 feeder cases.
+- git diff --check: exit 0.
+
+Existing outside-task note: Pyright prints that examples/ does not exist. Examples
+are task 12; this was left unchanged. No check was stuck or left running.
+
+Plan matrix coverage in tests/_stage/test_feeder.py:
+Messages/exhaustion:
+  test_messages_are_sent_in_order_and_exhaustion_closes_the_producer (empty/finite)
+Trace roots, carriers, child calls, attributes, span count/no run span:
+  test_each_step_has_its_own_root_and_child_call_with_the_context_in_its_envelope
+First produce call versus iterator advancement, worker threads/current spans:
+  test_produce_runs_once_in_the_first_worker_call_and_iteration_in_each_worker_call
+End-before-send timing and backpressure:
+  test_outer_and_call_end_before_send_and_backpressure_prevents_the_next_step
+Failure (produce, first step, later step, final step):
+  test_produce_or_step_failure_records_the_call_and_fails_the_outer_then_closes
+Cancellation while a worker blocks (message/exhaustion):
+  test_cancellation_waits_for_the_blocking_step_discards_it_and_propagates
+Early cancellation and description ownership:
+  test_cancellation_before_the_first_call_runs_no_handler_and_uses_the_description_owner
+Cancellation during send, no later call:
+  test_cancellation_during_send_keeps_the_finished_outer_and_starts_no_new_call
+
+Qualitative inspection:
+- FeederStage owns its iterator, END sentinel, exhaustion annotation and role loop
+  in the approved _feeder.py. No independent module or production layer was added.
+- Handler execution stays within Stage._call; all transport uses Producer; all
+  tracing uses _tracing published operations. Stage.run supplies closure.
+- Failure and cancellation descriptions come from RunControl.stop_description;
+  no new production message text or duplicated formatting rule was introduced.
+- Tests use HandlerMethod/HandlerRole, SpanAttribute and tracing formatting owners.
+  Test inputs and the named replacement stop description remain local test data.
+- Protected production files, root API, dependency files, steering/design and all
+  task checkboxes are unchanged.
+
+Remaining orchestrator work: thorough workflow review, final verification after
+review, task checklist updates, and separate local extraction/feature commits.
+The implementer left all work uncommitted, as requested.
+
+Orchestrator final verification after thorough review (2026-11-30):
+- Read the complete initial diff and the three review patches.
+- V: format (35 files), lint, Pyright (0 errors), import-linter (3 kept), pytest (267 passed), all exit 0.
+- Feeder tests now include 15 cases; processor tests remain 27, with AST-identical functions.
+- git diff --check passes. Requirement 13 review passes.
+- Task 7 and 7.1–7.4 ticked only after final V/review; no other task boxes changed.
+- Three deferred issues are in the plan triage log and deferred-work.md.
+- Examples were not run: task 12 has not created them. No required task-7 check was skipped.
+
+Archive note: the extraction patch was regenerated from commit 563ed409e5be1f43ed7ed02e8fcfdd1fbb20a101 with zero context after committing, so its context-only blank lines do not trigger Git whitespace checks. Applying this archived patch uses git apply --unidiff-zero. Its changes are the same reviewed extraction.
