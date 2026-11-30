@@ -53,14 +53,14 @@ Then a review of the changed code against Requirement 13: every meaningful strin
     pytest is not run yet: no test exists, and pytest exits with code 5 when it collects no tests. It runs from task 2 on.
     - _Requirements: 10.9, 11.4_
 
-- [ ] 2. Message formats in `_core` (design §8.1)
-  - [ ] 2.1 Write `tests/_core/test_formats.py`:
+- [x] 2. Message formats in `_core` (design §8.1)
+  - [x] 2.1 Write `tests/_core/test_formats.py`:
     - `format_message` builds `[` + `LIBRARY_NAME` + `] ` + kind + ` ` + body for every `MessageKind`;
     - `error_message`, `warning_message`, `log_line` and `output_message` each use their kind;
     - `log_line` joins `key=value` fields with single spaces and writes each value as design §8.1 says, including values with a line break and an escape character;
     - `quoted` wraps a name in single quotes.
-  - [ ] 2.2 Implement `src/yapypl/_core/_formats.py` and publish its names from `src/yapypl/_core/__init__.py` (design §3.1).
-  - [ ] 2.3 Verify: V.
+  - [x] 2.2 Implement `src/yapypl/_core/_formats.py` and publish its names from `src/yapypl/_core/__init__.py` (design §3.1).
+  - [x] 2.3 Verify: V.
   - _Requirements: 9.1, 13.1, 13.2, 13.3, 13.4, 13.5, 13.7, 13.8, 13.9_
 
 - [ ] 3. Handler contracts in `_handler` (design §4.2)

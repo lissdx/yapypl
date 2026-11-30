@@ -503,7 +503,7 @@ def quoted(name: str) -> str: ...                                 # "'name'"
 ```
 
 - **Common format:** `[` + `LIBRARY_NAME` + `] ` + kind + ` ` + body. In a body, names are written with `quoted`, and there is no trailing full stop.
-- **Log line values:** `str(value)`. A value that contains whitespace, `=`, `"`, `\` or a control character is written as a JSON string, `json.dumps(text, ensure_ascii=False)`: in double quotes, with `"`, `\` and every control character escaped. A log line is therefore always one line, and no value can forge a line or act on the terminal. For example, an application span named `"load\nfile\x1b[2J"` (a line break and an ESC sequence) gives one line that shows the value as it arrived, as text:
+- **Log line values:** `str(value)`. A value that contains a space, `=`, `"`, `\` or a non-printable character (one that `str.isprintable()` rejects) is written as a JSON string: in double quotes, with `"`, `\`, line feed, carriage return and tab written as `\"`, `\\`, `\n`, `\r` and `\t`, and every other non-printable character as `\uXXXX`. A log line is therefore always one line, and no value can forge a line or act on the terminal. For example, an application span named `"load\nfile\x1b[2J"` (a line break and an ESC sequence) gives one line that shows the value as it arrived, as text:
 
   ```text
   [yapypl] INFO span="load\nfile\u001b[2J" duration_ms=0.210
