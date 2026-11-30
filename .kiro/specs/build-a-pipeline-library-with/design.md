@@ -596,12 +596,13 @@ All seven packages are free and open source. Licenses and versions were checked 
 line-length = 100
 target-version = "py314"
 src = ["src", "tests"]
+include = ["src/**/*.py", "tests/**/*.py", "examples/**/*.py"]
 
 [tool.ruff.lint]
 select = ["E", "W", "F", "I", "N", "B", "UP", "SIM", "RUF", "TC"]
 ```
 
-Coverage: `src/`, `tests/` and `examples/` (Ruff's default discovery from the repository root). It finds style and lint findings of the selected rules. It cannot see types, imports between modules, or behaviour.
+Coverage: the Python files of `src/`, `tests/` and `examples/`, listed in `include`. Nothing else in the repository is checked: not the installed BMad tooling (`_bmad/`, `.agents/`, `.claude/`), which is third-party code the build never edits, and not the Python code blocks in Markdown files, which Ruff's default `include` would format. It finds style and lint findings of the selected rules. It cannot see types, imports between modules, or behaviour.
 
 ### 10.3 Pyright (10.2)
 
