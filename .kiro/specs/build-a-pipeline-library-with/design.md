@@ -621,7 +621,7 @@ executionEnvironments = [
 ]
 ```
 
-Coverage: the three folders. It finds type errors and private-name use in production code and in `examples/`; inside `tests/` private use is allowed (PY-4.3). It cannot see dynamic imports. Pyright runs on Node.js; the `nodejs` extra installs Node from the `nodejs-wheel-binaries` package, so no separate Node install is needed (11.7).
+Coverage: the three folders. It finds type errors and private-name use in production code and in `examples/`; inside `tests/` private use is allowed (PY-4.3). It cannot see dynamic imports, or a public name imported from a private module, such as `from yapypl._stage import Producer`. Pyright runs on Node.js; the `nodejs` extra installs Node from the `nodejs-wheel-binaries` package, so no separate Node install is needed (11.7).
 
 ### 10.4 import-linter (10.3, 10.4)
 
@@ -649,7 +649,7 @@ source_modules = ["yapypl"]
 forbidden_modules = ["tests"]
 ```
 
-Coverage: the packages `yapypl` and `tests`, with static imports including those under `TYPE_CHECKING`. It cannot see `examples/` (not a package; Pyright covers its private use), dynamic imports, or dependencies through a published format such as the span attribute keys or the W3C carrier (AD-10). The `ignore_imports` entry lets tests reach any module's internals (AD-5, PY-4.2).
+Coverage: the packages `yapypl` and `tests`, with static imports including those under `TYPE_CHECKING`. It cannot see `examples/` (not a package; that the examples use only the public API, Requirement 12.2, is checked in review), dynamic imports, or dependencies through a published format such as the span attribute keys or the W3C carrier (AD-10). The `ignore_imports` entry lets tests reach any module's internals (AD-5, PY-4.2).
 
 ### 10.5 pytest (10.5)
 
@@ -690,7 +690,7 @@ The test command is Requirement 9.1's `uv run pytest`, plus the `--locked` asser
   - for each role, a variant that raises on a chosen call;
   - a feeder that blocks on a `threading.Event`, for cancellation tests.
   
-  No network access (9.4).
+  No network access (9.4). A test module may import the stubs with a relative import, such as `from ..stubs import ...` in `tests/_stage/`; Pyright resolves it. The absolute `tests.stubs` does not resolve, because Pyright's execution environment for `tests` (§10.3) has `tests/` as its root.
 - **Names, not literals** (13.7): expected span names come from `outer_span_name` and `call_span_name`, attribute keys from `SpanAttribute`, roles and methods from `HandlerRole` and `HandlerMethod`, and error texts from the templates and `error_message`.
 - **Coverage map** (9.3):
 
@@ -717,7 +717,7 @@ Each example is a script that runs from the repository root. Each:
 - builds a `Pipeline` without `tracer_provider`;
 - runs it with `anyio.run(pipeline.run)`.
 
-`SimpleSpanProcessor` prints each span line as soon as the span ends. The examples import only from `yapypl`, `anyio`, `opentelemetry` and the standard library (12.2).
+`SimpleSpanProcessor` prints each span line as soon as the span ends. The examples import only from `yapypl`, `anyio`, `opentelemetry` and the standard library (12.2). From yapypl they import only its public names, as `from yapypl import ...`; they never import a private module such as `yapypl._stage`. No automated check covers this rule (§10.3, §10.4); review does.
 
 | File | Pipeline | Prints |
 | --- | --- | --- |

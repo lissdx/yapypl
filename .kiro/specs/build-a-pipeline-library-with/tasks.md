@@ -205,7 +205,7 @@ Then a review of the changed code against Requirement 13: every meaningful strin
     Verify: `uv run --locked python examples/word_count.py` prints the five most frequent words with their counts and the span lines, and exits with code 0.
   - [ ] 12.3 Write `examples/data/orders.jsonl` (five orders with `id`, `item`, `quantity` and `unit_price`) and `examples/jsonl_to_csv.py`.
     Verify: `uv run --locked python examples/jsonl_to_csv.py` prints the path of a CSV with five rows and their totals, prints the span lines, and exits with code 0. No span line shows `example.order.id`.
-  - [ ] 12.4 Verify: V. Ruff and Pyright now cover `examples/`, with `reportPrivateUsage = error`.
+  - [ ] 12.4 Verify: V. Ruff and Pyright now cover `examples/`, with `reportPrivateUsage = error`. Then review that every example imports yapypl only as `from yapypl import ...` and never a private module (design §12): no check covers this rule.
   - _Requirements: 12.1, 12.2, 12.3, 12.4, 12.5_
 
 - [ ] 13. Documentation for tracing and examples (design §13)
