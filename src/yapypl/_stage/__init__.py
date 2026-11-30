@@ -1,5 +1,6 @@
 """Running one stage: the stage loops, stream ends, envelope, run control and stage failures."""
 
+from ._collector import CollectorStage as CollectorStage
 from ._consumer import Consumer as Consumer
 from ._control import RunControl as RunControl
 from ._control import StageFailure as StageFailure

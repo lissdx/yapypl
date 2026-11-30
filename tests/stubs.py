@@ -238,6 +238,52 @@ class RecordingProcessor(UpperProcessor):
         return super().handle(message)
 
 
+class RecordingCollector[ResultT](CollectorHandler[StubMessage, ResultT]):
+    """Record collected messages, call order, worker threads and current spans for both methods."""
+
+    def __init__(self, result: ResultT, *, name: str, description: str) -> None:
+        """Keep the exact result to return from finish and start with no observations."""
+        super().__init__(name=name, description=description)
+        self._result = result
+        self.messages: list[StubMessage] = []
+        self.methods: list[HandlerMethod] = []
+        self.thread_idents: list[int] = []
+        self.span_contexts: list[SpanContext] = []
+
+    def handle(self, message: StubMessage) -> None:
+        """Record the handle call and retain its message."""
+        self._record(HandlerMethod.HANDLE)
+        self.messages.append(message)
+
+    def finish(self) -> ResultT:
+        """Record the finish call and return the exact given result, including None."""
+        self._record(HandlerMethod.FINISH)
+        return self._result
+
+    def _record(self, method: HandlerMethod) -> None:
+        """Keep this call's method, thread and current span in call order."""
+        self.methods.append(method)
+        self.thread_idents.append(threading.get_ident())
+        self.span_contexts.append(trace.get_current_span().get_span_context())
+
+
+class BlockingCollector(RecordingCollector[None]):
+    """A recording collector whose handle calls wait until the test releases them."""
+
+    def __init__(self, *, name: str, description: str) -> None:
+        """Start with no calls and create the entry and release events."""
+        super().__init__(None, name=name, description=description)
+        self.entered = threading.Event()
+        self.release = threading.Event()
+
+    def handle(self, message: StubMessage) -> None:
+        """Wait for the bounded release before recording the completed handle call."""
+        self.entered.set()
+        if not self.release.wait(RELEASE_WAIT_SECONDS):
+            raise TimeoutError
+        super().handle(message)
+
+
 class RecordingParts(list[StubMessage]):
     """A sequence that records its iteration and can raise after yielding its first part."""
 

@@ -151,15 +151,15 @@ Then a review of the changed code against Requirement 13: every meaningful strin
   - [x] 8.3 Verify: V.
   - _Requirements: 2.7, 3.6, 6.4, 6.5, 6.7_
 
-- [ ] 9. The collector stage (design §6.4)
-  - [ ] 9.1 Write `tests/_stage/test_collector.py`, using the harness of task 7.1:
+- [x] 9. The collector stage (design §6.4)
+  - [x] 9.1 Write `tests/_stage/test_collector.py`, using the harness of task 7.1:
     - `handle()` runs for every message in order;
     - after the consumer ends, `finish()` runs once, in its own trace root, without `MESSAGE_INDEX`, and its result is kept;
     - `finish()` also runs with no messages;
     - `finish()` does not run when the scope was cancelled before it;
     - a raising `finish()` becomes a `StageFailure` with method `finish`.
-  - [ ] 9.2 Implement `src/yapypl/_stage/_collector.py` and publish `CollectorStage`.
-  - [ ] 9.3 Verify: V.
+  - [x] 9.2 Implement `src/yapypl/_stage/_collector.py` and publish `CollectorStage`.
+  - [x] 9.3 Verify: V.
   - _Requirements: 2.8, 3.8, 3.9, 4.1, 5.3, 6.6_
 
 - [ ] 10. Errors, the pipeline and tracing configuration (design §5, §8.3, §9)

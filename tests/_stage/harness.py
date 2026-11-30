@@ -8,6 +8,7 @@ import pytest
 from anyio import to_thread
 
 from yapypl._stage import (
+    CollectorStage,
     Consumer,
     Envelope,
     FeederStage,
@@ -19,7 +20,13 @@ from yapypl._stage import (
 from yapypl._stage._stage import Stage
 from yapypl._tracing import SpanAttribute, carrier_of, end_outer_span, open_outer_span, tracer_for
 
-from ..stubs import BlockingFeeder, BlockingProcessor, StubMessage, UpperProcessor
+from ..stubs import (
+    BlockingCollector,
+    BlockingFeeder,
+    BlockingProcessor,
+    StubMessage,
+    UpperProcessor,
+)
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Iterable, Iterator
@@ -29,7 +36,7 @@ if TYPE_CHECKING:
     from opentelemetry.sdk.trace import ReadableSpan, TracerProvider
     from opentelemetry.trace import Span, SpanContext
 
-    from yapypl._handler import FeederHandler, ProcessorHandler, SplitterHandler
+    from yapypl._handler import CollectorHandler, FeederHandler, ProcessorHandler, SplitterHandler
 
     from ..conftest import ProviderAndExporter
 
@@ -97,7 +104,7 @@ class StageRun:
 
 
 class Harness:
-    """A processor or splitter between two streams, or a feeder with only the result stream.
+    """A stage with its feeding and result streams; terminal stages use only the end they need.
 
     The test feeds the stage through ``feeding`` and takes what the stage sends on from
     ``receiving``. Neither stream has a buffer. ``control`` is the run control of the stage, and
@@ -156,6 +163,19 @@ class Harness:
             producer=Producer(self._result_send),
         )
         return StageRun(stage, self.control)
+
+    def collector_stage_of[ResultT](
+        self, handler: CollectorHandler[Any, ResultT]
+    ) -> CollectorStage[ResultT]:
+        """Return a collector with only its input stream, exposing its retained result."""
+        return CollectorStage(
+            handler,
+            index=STAGE_INDEX,
+            pipeline_name=PIPELINE_NAME,
+            tracer=self._tracer,
+            control=self.control,
+            consumer=Consumer(self._feed_receive),
+        )
 
     def idle_stage(self, *, consumer: bool, producer: bool) -> IdleStage:
         """Return a stage whose loop does nothing, with only the stream ends that are asked for."""
@@ -272,8 +292,8 @@ async def until(condition: Callable[[], bool]) -> None:
         await anyio.sleep(POLL_SECONDS)
 
 
-async def entered(processor: BlockingProcessor | BlockingFeeder) -> bool:
-    """Wait until a call of the blocking processor has started; tell whether one has.
+async def entered(processor: BlockingProcessor | BlockingFeeder | BlockingCollector) -> bool:
+    """Wait until a call of a blocking handler has started; tell whether one has.
 
     The wait is in a worker thread and ends after the deadline of the tests at the latest.
     """
