@@ -77,9 +77,9 @@ Then a review of the changed code against Requirement 13: every meaningful strin
   - [x] 3.4 Verify: V.
   - _Requirements: 2.1, 2.2, 2.3, 2.4, 2.5, 2.6, 2.7, 2.8, 2.9, 2.10, 9.4_
 
-- [ ] 4. Span names, outer spans, carrier and call spans in `_tracing` (design §7.1–§7.5)
-  - [ ] 4.1 Write `tests/conftest.py`: the `anyio_backend` fixture returning `"asyncio"`, and a `span_exporter` fixture that builds an SDK `TracerProvider` with `SimpleSpanProcessor(InMemorySpanExporter())` and returns the provider and the exporter. It never sets the global provider.
-  - [ ] 4.2 Write `tests/_tracing/test_spans.py`:
+- [x] 4. Span names, outer spans, carrier and call spans in `_tracing` (design §7.1–§7.5)
+  - [x] 4.1 Write `tests/conftest.py`: the `anyio_backend` fixture returning `"asyncio"`, and a `span_exporter` fixture that builds an SDK `TracerProvider` with `SimpleSpanProcessor(InMemorySpanExporter())` and returns the provider and the exporter. It never sets the global provider.
+  - [x] 4.2 Write `tests/_tracing/test_spans.py`:
     - `tracer_for` uses `LIBRARY_NAME` and the installed version;
     - `open_outer_span` starts a trace root with the name from `outer_span_name` and the attributes `PIPELINE_NAME` and `MESSAGE_INDEX`, even inside a current application span;
     - `carrier_of` writes W3C Trace Context, and `parent_context` turns it back into a context whose span id is the outer span's;
@@ -93,8 +93,8 @@ Then a review of the changed code against Requirement 13: every meaningful strin
       - calls `annotate` before the span ends;
     - `mark_splitter_parts` and `mark_feeder_exhausted` set their attributes;
     - the global propagator is unchanged afterwards.
-  - [ ] 4.3 Implement `src/yapypl/_tracing/_names.py` and `src/yapypl/_tracing/_spans.py`, and publish their names from `src/yapypl/_tracing/__init__.py`. `format_span` comes in task 11.
-  - [ ] 4.4 Verify: V.
+  - [x] 4.3 Implement `src/yapypl/_tracing/_names.py` and `src/yapypl/_tracing/_spans.py`, and publish their names from `src/yapypl/_tracing/__init__.py`. `format_span` comes in task 11.
+  - [x] 4.4 Verify: V.
   - _Requirements: 5.2, 5.3, 6.1, 6.2, 6.3, 6.5, 6.6, 6.7, 6.8, 6.9, 6.10, 6.11, 6.12, 7.1, 7.4, 7.5, 7.6, 9.2, 13.1, 13.3_
 
 - [ ] 5. Envelope, Producer and Consumer in `_stage` (design §6.2)
