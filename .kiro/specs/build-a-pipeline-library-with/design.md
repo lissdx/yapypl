@@ -117,6 +117,8 @@ examples/
 └── data/
     ├── words.txt
     └── orders.jsonl
+.github/workflows/
+└── checks.yml             the checks of §10.6 on GitHub Actions
 ```
 
 Removed skeleton files: `src/yapypl/pipeline.py` and the whole `src/yapypl/stage/` package (`__init__.py`, `stage.py`, `feeder_stage.py`, `processor_stage.py`, `splitter_stage.py`, `collector_stage.py`, `message.py`, `handler.py`, `producer.py`, `consumer.py`). Their responsibilities move to the files above; `producer.py` and `consumer.py` become `_stage/_producer.py` and `_stage/_consumer.py` (D2).
@@ -686,6 +688,8 @@ Requirement 13 has no automated check; review checks it (13.9).
 | Run an example | `uv run --locked python examples/hello_world.py` (and the other two) |
 
 The test command is Requirement 9.1's `uv run pytest`, plus the `--locked` assertion that 11.4 needs. The README's platform note is the Node.js note of §10.3. Updating dependencies (`uv lock --upgrade`) is a separate, deliberate change and is not part of this set (11.6).
+
+`.github/workflows/checks.yml` runs `uv sync --locked` and the five check commands of this set on GitHub Actions, for every pull request and every push to `main`. Each action it uses is pinned to the commit of its release tag. A version of the library is a git tag `vX.Y.Z` on `main`, set by Yuri; another project depends on it through `[tool.uv.sources]` with that tag. No release is built (Yuri's decision, 2026-11-30).
 
 ## 11. Testing strategy (Requirement 9)
 
