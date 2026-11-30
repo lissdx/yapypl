@@ -10,8 +10,7 @@ import anyio
 import pytest
 from opentelemetry.trace import StatusCode
 
-import yapypl
-from yapypl import Pipeline, PipelineBuildError, PipelineRunError, _errors, _handler, _pipeline
+from yapypl import Pipeline, PipelineBuildError, PipelineRunError
 from yapypl._core import error_message, quoted
 from yapypl._handler import HandlerMethod, HandlerRole
 from yapypl._pipeline import BuildErrorText
@@ -159,18 +158,6 @@ BUILD_ERROR_TEXTS = {
         f"pipeline {quoted(PIPELINE_NAME)}: cannot run without a feeder and a collector"
     ),
 }
-
-# The eight names that the library publishes so far, each as the object of its private module.
-PUBLISHED: list[type[object]] = [
-    _pipeline.Pipeline,
-    _handler.Message,
-    _handler.FeederHandler,
-    _handler.ProcessorHandler,
-    _handler.SplitterHandler,
-    _handler.CollectorHandler,
-    _errors.PipelineBuildError,
-    _errors.PipelineRunError,
-]
 
 
 class PipelineRun[ResultT]:
@@ -406,13 +393,6 @@ def test_a_build_error_text_with_its_parts_filled_in_is_the_text_of_its_rule(
     text: BuildErrorText, written_out: str
 ) -> None:
     assert build_message(text, role=TEXT_ROLE, h=quoted(TEXT_NAME)) == written_out
-
-
-@pytest.mark.parametrize("owned", PUBLISHED)
-def test_the_library_publishes_each_name_as_the_object_of_its_private_module(
-    owned: type[object],
-) -> None:
-    assert getattr(yapypl, owned.__name__) is owned
 
 
 @pytest.mark.parametrize("error", [PipelineBuildError, PipelineRunError])

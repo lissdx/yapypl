@@ -6,6 +6,7 @@ from typing import TYPE_CHECKING
 import anyio
 import pytest
 
+from yapypl._pipeline import _NO_BUFFER
 from yapypl._stage import Consumer, Envelope, Producer
 
 from ..stubs import StubMessage
@@ -15,9 +16,6 @@ if TYPE_CHECKING:
 
 # What the pair fixture gives: a producer and a consumer over the two ends of one stream.
 type Pair = tuple[Producer, Consumer]
-
-# The buffer size of the streams of the tests: none, as between the stages of a pipeline.
-BUFFER_SIZE = 0
 
 MESSAGE = StubMessage("a message")
 OTHER_MESSAGE = StubMessage("another message")
@@ -66,7 +64,7 @@ async def send_then_close(producer: Producer, envelopes: Iterable[Envelope]) -> 
 @pytest.fixture
 def pair() -> Iterator[Pair]:
     """Yield a producer and a consumer over the two ends of one stream; close both ends after."""
-    send, receive = anyio.create_memory_object_stream[Envelope](BUFFER_SIZE)
+    send, receive = anyio.create_memory_object_stream[Envelope](_NO_BUFFER)
     with send, receive:
         yield Producer(send), Consumer(receive)
 

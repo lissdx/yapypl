@@ -1,5 +1,6 @@
 """Everything OpenTelemetry: span names, attribute keys, spans, the W3C carrier, format_span."""
 
+from ._format import format_span as format_span
 from ._names import SpanAttribute as SpanAttribute
 from ._names import call_span_name as call_span_name
 from ._names import outer_span_name as outer_span_name

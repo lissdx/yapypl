@@ -7,6 +7,7 @@ import anyio
 import pytest
 from anyio import to_thread
 
+from yapypl._pipeline import _NO_BUFFER
 from yapypl._stage import (
     CollectorStage,
     Consumer,
@@ -49,9 +50,6 @@ HANDLER_DESCRIPTION = "turns a text into upper case"
 
 # The position of the stage of the tests in its pipeline: a middle stage, after the feeder.
 STAGE_INDEX = 1
-
-# The buffer size of the streams of the tests: none, as between the stages of a pipeline.
-BUFFER_SIZE = 0
 
 # Input texts shared by stage tests; processor expectations stay with its tests.
 TEXTS = ("first", "second", "third")
@@ -242,8 +240,8 @@ class Harness:
 @pytest.fixture
 def harness(span_exporter: ProviderAndExporter) -> Iterator[Harness]:
     """Yield the harness of one stage; close the four stream ends after the test."""
-    feed_send, feed_receive = anyio.create_memory_object_stream[Envelope](BUFFER_SIZE)
-    result_send, result_receive = anyio.create_memory_object_stream[Envelope](BUFFER_SIZE)
+    feed_send, feed_receive = anyio.create_memory_object_stream[Envelope](_NO_BUFFER)
+    result_send, result_receive = anyio.create_memory_object_stream[Envelope](_NO_BUFFER)
     with feed_send, feed_receive, result_send, result_receive:
         yield Harness(span_exporter, (feed_send, feed_receive), (result_send, result_receive))
 

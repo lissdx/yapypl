@@ -8,3 +8,4 @@ from ._handler import Message as Message
 from ._handler import ProcessorHandler as ProcessorHandler
 from ._handler import SplitterHandler as SplitterHandler
 from ._pipeline import Pipeline as Pipeline
+from ._tracing import format_span as format_span

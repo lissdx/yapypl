@@ -10,6 +10,7 @@ import pytest
 from opentelemetry.trace import SpanKind, StatusCode
 
 from yapypl._handler import HandlerMethod, HandlerRole
+from yapypl._pipeline import _NO_BUFFER
 from yapypl._stage import Consumer, Envelope, ProcessorStage, Producer, StageFailure
 from yapypl._tracing import (
     SpanAttribute,
@@ -31,7 +32,6 @@ from ..stubs import (
 )
 from .harness import (
     APPLICATION_NAME,
-    BUFFER_SIZE,
     DEADLINE_SECONDS,
     HANDLER_DESCRIPTION,
     HANDLER_NAME,
@@ -269,7 +269,7 @@ async def test_interleaved_messages_keep_sibling_call_parents_and_independent_st
         envelope for envelope, text in zip(envelopes, texts, strict=True) for _ in text.split()
     ]
     received: list[Envelope] = []
-    send, receive = anyio.create_memory_object_stream[Envelope](BUFFER_SIZE)
+    send, receive = anyio.create_memory_object_stream[Envelope](_NO_BUFFER)
     with send, receive, application_span(harness.provider) as application:
         processor_stage = ProcessorStage(
             processor,
