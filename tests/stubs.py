@@ -238,6 +238,43 @@ class RecordingProcessor(UpperProcessor):
         return super().handle(message)
 
 
+class RecordingParts(list[StubMessage]):
+    """A sequence that records its iteration and can raise after yielding its first part."""
+
+    def __init__(self, parts: Sequence[StubMessage], error: Exception | None = None) -> None:
+        """Keep the parts and optional iteration failure; start with no observations."""
+        super().__init__(parts)
+        self._error = error
+        self.thread_idents: list[int] = []
+        self.span_contexts: list[SpanContext] = []
+
+    def __iter__(self) -> Iterator[StubMessage]:
+        """Record the thread and current span before yielding parts or raising."""
+        self.thread_idents.append(threading.get_ident())
+        self.span_contexts.append(trace.get_current_span().get_span_context())
+        for part in super().__iter__():
+            yield part
+            if self._error is not None:
+                raise self._error
+
+
+class RecordingSplitter(SplitterHandler[StubMessage, StubMessage]):
+    """A splitter that records each call and returns the given sequence without iterating it."""
+
+    def __init__(self, parts: Sequence[StubMessage], *, name: str, description: str) -> None:
+        """Keep the sequence to return and start with no call observations."""
+        super().__init__(name=name, description=description)
+        self._parts = parts
+        self.thread_idents: list[int] = []
+        self.span_contexts: list[SpanContext] = []
+
+    def handle(self, message: StubMessage) -> Sequence[StubMessage]:
+        """Record the thread and current span, then return the unmaterialized sequence."""
+        self.thread_idents.append(threading.get_ident())
+        self.span_contexts.append(trace.get_current_span().get_span_context())
+        return self._parts
+
+
 class BlockingProcessor(UpperProcessor):
     """An upper-case processor whose ``handle()`` calls wait until a test releases them.
 

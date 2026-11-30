@@ -7,7 +7,15 @@ import anyio
 import pytest
 from anyio import to_thread
 
-from yapypl._stage import Consumer, Envelope, FeederStage, ProcessorStage, Producer, RunControl
+from yapypl._stage import (
+    Consumer,
+    Envelope,
+    FeederStage,
+    ProcessorStage,
+    Producer,
+    RunControl,
+    SplitterStage,
+)
 from yapypl._stage._stage import Stage
 from yapypl._tracing import SpanAttribute, carrier_of, end_outer_span, open_outer_span, tracer_for
 
@@ -21,7 +29,7 @@ if TYPE_CHECKING:
     from opentelemetry.sdk.trace import ReadableSpan, TracerProvider
     from opentelemetry.trace import Span, SpanContext
 
-    from yapypl._handler import FeederHandler, ProcessorHandler
+    from yapypl._handler import FeederHandler, ProcessorHandler, SplitterHandler
 
     from ..conftest import ProviderAndExporter
 
@@ -89,7 +97,7 @@ class StageRun:
 
 
 class Harness:
-    """A processor between two streams, or a feeder with only the result stream.
+    """A processor or splitter between two streams, or a feeder with only the result stream.
 
     The test feeds the stage through ``feeding`` and takes what the stage sends on from
     ``receiving``. Neither stream has a buffer. ``control`` is the run control of the stage, and
@@ -132,6 +140,19 @@ class Harness:
             pipeline_name=PIPELINE_NAME,
             tracer=self._tracer,
             control=self.control,
+            producer=Producer(self._result_send),
+        )
+        return StageRun(stage, self.control)
+
+    def splitter_run_of(self, handler: SplitterHandler[Any, Any]) -> StageRun:
+        """Return an unstarted splitter run between the streams, with its control bound."""
+        stage = SplitterStage(
+            handler,
+            index=STAGE_INDEX,
+            pipeline_name=PIPELINE_NAME,
+            tracer=self._tracer,
+            control=self.control,
+            consumer=Consumer(self._feed_receive),
             producer=Producer(self._result_send),
         )
         return StageRun(stage, self.control)

@@ -140,15 +140,15 @@ Then a review of the changed code against Requirement 13: every meaningful strin
   - [x] 7.4 Verify: V.
   - _Requirements: 2.5, 3.7, 5.1, 5.2, 6.1, 6.2, 6.5, 6.8, 6.11, 6.13_
 
-- [ ] 8. The splitter stage (design §6.4)
-  - [ ] 8.1 Write `tests/_stage/test_splitter.py`, using the harness of task 7.1:
+- [x] 8. The splitter stage (design §6.4)
+  - [x] 8.1 Write `tests/_stage/test_splitter.py`, using the harness of task 7.1:
     - parts are sent in the returned order, each with the input's carrier and message index;
     - zero parts sends nothing;
     - `yapypl.splitter.parts` equals the number of parts;
     - when parts of two feeder messages pass in turn, every call span's parent is the outer span of its own message, and the spans of one message are siblings;
     - no outer span is opened or ended by the split.
-  - [ ] 8.2 Implement `src/yapypl/_stage/_splitter.py` and publish `SplitterStage`.
-  - [ ] 8.3 Verify: V.
+  - [x] 8.2 Implement `src/yapypl/_stage/_splitter.py` and publish `SplitterStage`.
+  - [x] 8.3 Verify: V.
   - _Requirements: 2.7, 3.6, 6.4, 6.5, 6.7_
 
 - [ ] 9. The collector stage (design §6.4)
