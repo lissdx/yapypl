@@ -16,7 +16,6 @@ Read first:
 These seven files are the approved spec and the project rules. List all seven in the plan's `context:`, so that the implementer and the reviewers read them directly.
 
 Facts for this build:
-- This work belongs to no BMad initiative.
 - Subagents are allowed for this build.
 - Follow bmad-build's own workflow; do not load other workflow skills, such as superpowers.
 - bmad-build's own files in `_bmad-output/` are not project files: the file rule of design §3.3 and the `git status` check of step 1.5 do not apply to them.
