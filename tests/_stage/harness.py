@@ -207,25 +207,12 @@ class Harness:
         return self._exporter.get_finished_spans()
 
     def call_spans(self) -> list[ReadableSpan]:
-        """Return the finished call spans, in the order they ended.
-
-        A call span is a span with a handler role.
-        """
-        return [
-            span
-            for span in self.finished_spans()
-            if span.attributes is not None and SpanAttribute.HANDLER_ROLE in span.attributes
-        ]
+        """Return the finished call spans, in the order they ended."""
+        return call_spans_of(self.finished_spans())
 
     def outer_spans(self) -> list[ReadableSpan]:
         """Return finished outer spans in the order they ended."""
-        return [
-            span
-            for span in self.finished_spans()
-            if span.attributes is not None
-            and SpanAttribute.PIPELINE_NAME in span.attributes
-            and SpanAttribute.HANDLER_ROLE not in span.attributes
-        ]
+        return outer_spans_of(self.finished_spans())
 
     def stage_waits_to_receive(self) -> bool:
         """Tell whether the stage waits for an envelope of the feeding producer."""
@@ -303,6 +290,32 @@ async def entered(processor: BlockingProcessor | BlockingFeeder | BlockingCollec
 def application_span(provider: TracerProvider) -> AbstractContextManager[Span]:
     """Start a span of the application through the provider, and make it current."""
     return provider.get_tracer(APPLICATION_NAME).start_as_current_span(APPLICATION_NAME)
+
+
+def call_spans_of(spans: Iterable[ReadableSpan]) -> list[ReadableSpan]:
+    """Return the call spans among finished spans, in the order of the spans.
+
+    A call span is a span with a handler role.
+    """
+    return [
+        span
+        for span in spans
+        if span.attributes is not None and SpanAttribute.HANDLER_ROLE in span.attributes
+    ]
+
+
+def outer_spans_of(spans: Iterable[ReadableSpan]) -> list[ReadableSpan]:
+    """Return the outer spans among finished spans, in the order of the spans.
+
+    An outer span is a span with a pipeline name and without a handler role.
+    """
+    return [
+        span
+        for span in spans
+        if span.attributes is not None
+        and SpanAttribute.PIPELINE_NAME in span.attributes
+        and SpanAttribute.HANDLER_ROLE not in span.attributes
+    ]
 
 
 def context_of_finished(span: ReadableSpan) -> SpanContext:

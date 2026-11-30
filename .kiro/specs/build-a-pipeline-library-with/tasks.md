@@ -162,8 +162,8 @@ Then a review of the changed code against Requirement 13: every meaningful strin
   - [x] 9.3 Verify: V.
   - _Requirements: 2.8, 3.8, 3.9, 4.1, 5.3, 6.6_
 
-- [ ] 10. Errors, the pipeline and tracing configuration (design §5, §8.3, §9)
-  - [ ] 10.1 Write `tests/test_pipeline.py`:
+- [x] 10. Errors, the pipeline and tracing configuration (design §5, §8.3, §9)
+  - [x] 10.1 Write `tests/test_pipeline.py`:
     - every build rule of §5.1 raises `PipelineBuildError` with its `BuildErrorText`;
     - a pipeline of only a feeder and a collector runs;
     - chained `add_*` calls return the same object;
@@ -173,16 +173,16 @@ Then a review of the changed code against Requirement 13: every meaningful strin
     - external cancellation propagates unchanged;
     - a second `run()` raises `PipelineBuildError`;
     - an incomplete pipeline can still be completed and run.
-  - [ ] 10.2 Write `tests/test_tracing_config.py`:
+  - [x] 10.2 Write `tests/test_tracing_config.py`:
     - without `tracer_provider`, the global provider at `run()` time is used;
     - with no SDK provider set, a run behaves the same and records nothing;
     - after a run, the global tracer provider and the global propagator are unchanged;
     - no span or attribute holds a message, its `repr`, a return value or the result.
-  - [ ] 10.3 Implement:
+  - [x] 10.3 Implement:
     - `src/yapypl/_errors.py`: both classes derive from `Exception`; the `PipelineRunError` docstring says that exception messages written by handlers reach the trace;
     - `src/yapypl/_pipeline.py`: `Pipeline` and `BuildErrorText`;
     - in `src/yapypl/__init__.py`: re-export of `Pipeline`, `Message`, the four handler bases and the two errors (design §4.1).
-  - [ ] 10.4 Verify: V.
+  - [x] 10.4 Verify: V.
   - _Requirements: 1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 1.7, 1.8, 1.9, 1.10, 3.1, 3.2, 3.8, 4.1, 4.2, 4.3, 4.4, 4.5, 4.6, 7.2, 7.3, 7.4, 7.5, 7.6, 13.6_
 
 - [ ] 11. Readable span lines and the full public API (design §4.1, §7.7)
