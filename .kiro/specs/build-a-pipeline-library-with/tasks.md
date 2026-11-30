@@ -26,26 +26,26 @@ Then a review of the changed code against Requirement 13: every meaningful strin
 
 ## Tasks
 
-- [ ] 1. Lay out the approved structure, tooling and entry points
-  - [ ] 1.1 Replace the skeleton package with the layout of design §3.3:
+- [x] 1. Lay out the approved structure, tooling and entry points
+  - [x] 1.1 Replace the skeleton package with the layout of design §3.3:
     - Delete `src/yapypl/pipeline.py` and the whole `src/yapypl/stage/` package (`__init__.py`, `stage.py`, `feeder_stage.py`, `processor_stage.py`, `splitter_stage.py`, `collector_stage.py`, `message.py`, `handler.py`, `producer.py`, `consumer.py`).
     - Create every `src/yapypl/` file of §3.3, each holding only a module docstring that states its responsibility from §3.1 and §3.3. Keep `src/yapypl/py.typed`.
     - Create `tests/__init__.py` and `tests/_core/__init__.py`, `tests/_handler/__init__.py`, `tests/_stage/__init__.py`, `tests/_tracing/__init__.py`, each with a docstring only.
     - _Requirements: 8.6, 8.7, 8.8, 10.7_
-  - [ ] 1.2 Update `docs/PROJECT_MAP.md` to design §3.3: the tree and one table row per place, including `src/yapypl/_core/`, `_handler/`, `_tracing/`, `_stage/`, `tests/stubs.py`, `tests/conftest.py`, `examples/data/` and `.kiro/steering/`.
+  - [x] 1.2 Update `docs/PROJECT_MAP.md` to design §3.3: the tree and one table row per place, including `src/yapypl/_core/`, `_handler/`, `_tracing/`, `_stage/`, `tests/stubs.py`, `tests/conftest.py`, `examples/data/` and `.kiro/steering/`.
     - _Requirements: 8.6_
-  - [ ] 1.3 Write `pyproject.toml` as design §10.1–§10.5 specify:
+  - [x] 1.3 Write `pyproject.toml` as design §10.1–§10.5 specify:
     - the classifier, the dependencies and the `dev` dependency group;
     - the `[tool.ruff]`, `[tool.pyright]`, `[tool.importlinter]` and `[tool.pytest.ini_options]` tables.
     
     This is the one deliberate dependency change (11.6): run `uv lock`, then `uv sync --locked`. Keep `.python-version` at `3.14` (D7) and the `[build-system]` table unchanged.
     - _Requirements: 8.1, 8.2, 8.4, 8.5, 10.1, 10.2, 10.3, 10.4, 10.5, 10.6, 11.3, 11.5_
-  - [ ] 1.4 Update `README.md`:
+  - [x] 1.4 Update `README.md`:
     - the line "Tested on CPython 3.14; newer versions should work but are not tested";
     - a **Development** section with the command table of design §10.6 and the Node.js platform note of §10.3;
     - a **Checks** section stating each check's coverage, as in §10.2–§10.5, and that Requirement 13 is checked in review.
     - _Requirements: 8.3, 10.8, 11.1, 11.2, 11.4, 11.6, 11.7_
-  - [ ] 1.5 Verify:
+  - [x] 1.5 Verify:
     - run `uv sync --locked`, then the first four commands of V; all must pass;
     - `uv run --locked lint-imports` must report all three contracts kept;
     - `git -C /Users/lissdx/dev/ai-engineering/yapypl status` must show only the files of 1.1–1.4.

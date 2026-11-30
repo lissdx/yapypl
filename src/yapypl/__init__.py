@@ -1,1 +1,1 @@
-"""yapypl, yet another Python pipeline: stages that pass messages through streams, with built-in tracing."""
+"""yapypl, a pipeline library with built-in tracing: publishes the nine public names."""
