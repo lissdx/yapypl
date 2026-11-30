@@ -503,7 +503,11 @@ def quoted(name: str) -> str: ...                                 # "'name'"
 ```
 
 - **Common format:** `[` + `LIBRARY_NAME` + `] ` + kind + ` ` + body. In a body, names are written with `quoted`, and there is no trailing full stop.
-- **Log line values:** `str(value)`. A value that contains whitespace, `=` or `"` is wrapped in double quotes, with `"` and `\` escaped.
+- **Log line values:** `str(value)`. A value that contains whitespace, `=`, `"`, `\` or a control character is written as a JSON string, `json.dumps(text, ensure_ascii=False)`: in double quotes, with `"`, `\` and every control character escaped. A log line is therefore always one line, and no value can forge a line or act on the terminal. For example, an application span named `"load\nfile\x1b[2J"` (a line break and an ESC sequence) gives one line that shows the value as it arrived, as text:
+
+  ```text
+  [yapypl] INFO span="load\nfile\u001b[2J" duration_ms=0.210
+  ```
 - All four specific formats exist (13.4). This version produces error messages and log lines. Warning and output messages have no producer yet.
 
 ### 8.2 Named strings and their owners
