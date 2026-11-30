@@ -587,11 +587,12 @@ dev = [
     "opentelemetry-sdk>=1.45.2",
     "pyright[nodejs]>=1.1.414",
     "pytest>=9.2.0",
+    "pytest-timeout>=2.4.0",
     "ruff>=0.17.6",
 ]
 ```
 
-All seven packages are free and open source. Licenses and versions were checked on PyPI on 2026-11-29 and 2026-11-30: `anyio` MIT, `opentelemetry-api` and `opentelemetry-sdk` Apache-2.0, `import-linter` BSD-2-Clause, `pyright` MIT, `pytest` MIT, `ruff` MIT. `uv.lock` pins the exact versions (8.4, 8.5, 11.3, PY-8). The `[build-system]` table stays as it is.
+All eight packages are free and open source. Licenses and versions were checked on PyPI on 2026-11-29 and 2026-11-30: `anyio` MIT, `opentelemetry-api` and `opentelemetry-sdk` Apache-2.0, `import-linter` BSD-2-Clause, `pyright` MIT, `pytest` MIT, `pytest-timeout` MIT, `ruff` MIT. `pytest-timeout` was added after task 5 by Yuri's decision, the one dependency change outside task 1.3. `uv.lock` pins the exact versions (8.4, 8.5, 11.3, PY-8). The `[build-system]` table stays as it is.
 
 ### 10.2 Ruff (10.1)
 
@@ -661,9 +662,10 @@ Coverage: the packages `yapypl` and `tests`, with static imports including those
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 filterwarnings = ["error"]
+timeout = 60
 ```
 
-AnyIO's pytest plugin comes with `anyio`. `tests/conftest.py` defines the `anyio_backend` fixture as `"asyncio"` (3.1). `filterwarnings = ["error"]` turns warnings into failures, for example for a stream that was never closed. Coverage: the behaviour of Requirements 1–7 and 14 (9.3). Examples are not run by the tests; each example's task runs it.
+AnyIO's pytest plugin comes with `anyio`. `tests/conftest.py` defines the `anyio_backend` fixture as `"asyncio"` (3.1). `filterwarnings = ["error"]` turns warnings into failures, for example for a stream that was never closed. Deadlines work at two levels, like a Go context: a test that checks that something finishes sets its own deadline with `anyio.fail_after`, so its failure names what did not finish; and `timeout = 60` (`pytest-timeout`) fails any test that runs longer than a minute, so a test without its own deadline cannot hang a run. A handler's worker thread cannot be stopped from outside; it ends with the test process. Coverage: the behaviour of Requirements 1–7 and 14 (9.3). Examples are not run by the tests; each example's task runs it.
 
 Requirement 13 has no automated check; review checks it (13.9).
 

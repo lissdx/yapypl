@@ -19,6 +19,7 @@ dev = [
     "opentelemetry-sdk>=1.45.2",
     "pyright[nodejs]>=1.1.414",
     "pytest>=9.2.0",
+    "pytest-timeout>=2.4.0",
     "ruff>=0.17.6",
 ]
 
@@ -73,3 +74,4 @@ forbidden_modules = ["tests"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 filterwarnings = ["error"]
+timeout = 60
