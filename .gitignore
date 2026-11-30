@@ -1,3 +1,15 @@
+# macOS
+.DS_Store
+
+# IDE and local agent settings
+.idea/
+.claude/
+
+# Secrets and local environment
+.env
+.env.*
+!.env.example
+
 # Python-generated files
 __pycache__/
 *.py[oc]
@@ -8,3 +20,8 @@ wheels/
 
 # Virtual environments
 .venv
+
+# Tool caches
+.pytest_cache/
+.ruff_cache/
+.import_linter_cache/
