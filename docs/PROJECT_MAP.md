@@ -47,7 +47,7 @@ yapypl/
 | --- | --- | --- |
 | `README.md` | What yapypl is and its status | Entry point for a person or an agent |
 | `AGENTS.md` | Where an agent finds the rules, the spec and the map, and how it works here | Read by any coding agent at the start of its work in this repository |
-| `CLAUDE.md` | One import of `AGENTS.md` | Loaded by Claude Code in a session started here |
+| `CLAUDE.md` | Imports of `AGENTS.md` and the three steering files | Loaded by Claude Code in a session started here |
 | `pyproject.toml` | The Python package and its dependencies | Install and run everything with `uv` |
 | `uv.lock` | The exact versions of the dependencies | Written by `uv`; keeps every install the same |
 | `.python-version` | The Python version of the project | Read by `uv` to pick the interpreter |
