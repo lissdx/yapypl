@@ -1,0 +1,3 @@
+Clear pipelines carry messages. Clear traces reveal pipelines; clear examples explain messages.
+Pipelines keep messages moving, while clear traces guide debugging. Clear pipelines connect steps.
+Messages become results; traces tell stories. Pipelines stay clear with examples. ...

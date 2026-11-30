@@ -200,14 +200,14 @@ Then a review of the changed code against Requirement 13: every meaningful strin
   - [x] 11.5 Verify: V, then check that every acceptance criterion of Requirements 1–7 and 14 is covered by at least one test, using the coverage map of design §11; list any gap in the report.
   - _Requirements: 8.6, 8.7, 8.8, 9.3, 14.1, 14.2, 14.3, 14.4, 14.5, 14.6, 14.7, 14.8, 14.9_
 
-- [ ] 12. Examples (design §12)
-  - [ ] 12.1 Write `examples/hello_world.py`.
+- [x] 12. Examples (design §12)
+  - [x] 12.1 Write `examples/hello_world.py`.
     Verify: `uv run --locked python examples/hello_world.py` prints the three upper-case greetings and one `format_span` line per span, and exits with code 0.
-  - [ ] 12.2 Write `examples/data/words.txt` (a short paragraph of original text with repeated words and punctuation) and `examples/word_count.py`.
+  - [x] 12.2 Write `examples/data/words.txt` (a short paragraph of original text with repeated words and punctuation) and `examples/word_count.py`.
     Verify: `uv run --locked python examples/word_count.py` prints the five most frequent words with their counts and the span lines, and exits with code 0.
-  - [ ] 12.3 Write `examples/data/orders.jsonl` (five orders with `id`, `item`, `quantity` and `unit_price`) and `examples/jsonl_to_csv.py`.
+  - [x] 12.3 Write `examples/data/orders.jsonl` (five orders with `id`, `item`, `quantity` and `unit_price`) and `examples/jsonl_to_csv.py`.
     Verify: `uv run --locked python examples/jsonl_to_csv.py` prints the path of a CSV with five rows and their totals, prints the span lines, and exits with code 0. No span line shows `example.order.id`.
-  - [ ] 12.4 Verify: V. Ruff and Pyright now cover `examples/`, with `reportPrivateUsage = error`. Then review that every example imports yapypl only as `from yapypl import ...` and never a private module (design §12): no check covers this rule.
+  - [x] 12.4 Verify: V. Ruff and Pyright now cover `examples/`, with `reportPrivateUsage = error`. Then review that every example imports yapypl only as `from yapypl import ...` and never a private module (design §12): no check covers this rule.
   - _Requirements: 12.1, 12.2, 12.3, 12.4, 12.5_
 
 - [ ] 13. Documentation for tracing and examples (design §13)
