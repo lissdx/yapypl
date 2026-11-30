@@ -1,0 +1,214 @@
+"""Stub messages and stub handlers for every role: the only messages and handlers of the tests."""
+
+import threading
+from dataclasses import dataclass
+from itertools import count
+from typing import TYPE_CHECKING
+
+from yapypl._handler import (
+    CollectorHandler,
+    FeederHandler,
+    HandlerMethod,
+    Message,
+    ProcessorHandler,
+    SplitterHandler,
+)
+
+if TYPE_CHECKING:
+    from collections.abc import Iterator, Sequence
+
+# The longest time, in seconds, that a blocking stub waits for its release. A wait that no test
+# releases ends with an exception after this time, so that no test run can hang.
+RELEASE_WAIT_SECONDS = 5.0
+
+
+@dataclass(frozen=True)
+class StubMessage(Message):
+    """The message of the tests: one text."""
+
+    text: str
+
+
+class ListFeeder(FeederHandler[StubMessage]):
+    """A feeder that gives the messages it was created with, in their order."""
+
+    def __init__(self, messages: Sequence[StubMessage], *, name: str, description: str) -> None:
+        """Keep the messages to give."""
+        super().__init__(name=name, description=description)
+        self._messages = tuple(messages)
+
+    def produce(self) -> Iterator[StubMessage]:
+        """Return an iterator of the messages."""
+        return iter(self._messages)
+
+
+class UpperProcessor(ProcessorHandler[StubMessage, StubMessage]):
+    """A processor that turns the text of a message into upper case."""
+
+    def handle(self, message: StubMessage) -> StubMessage:
+        """Return a message with the text in upper case."""
+        return StubMessage(message.text.upper())
+
+
+class WordSplitter(SplitterHandler[StubMessage, StubMessage]):
+    """A splitter that splits the text of a message on whitespace."""
+
+    def handle(self, message: StubMessage) -> list[StubMessage]:
+        """Return one message for each word of the text, in order."""
+        return [StubMessage(word) for word in message.text.split()]
+
+
+class ListCollector(CollectorHandler[StubMessage, list[StubMessage]]):
+    """A collector whose result is the list of its messages, in arrival order."""
+
+    def __init__(self, *, name: str, description: str) -> None:
+        """Start with no messages."""
+        super().__init__(name=name, description=description)
+        self._messages: list[StubMessage] = []
+
+    def handle(self, message: StubMessage) -> None:
+        """Keep the message."""
+        self._messages.append(message)
+
+    def finish(self) -> list[StubMessage]:
+        """Return the messages in arrival order."""
+        return list(self._messages)
+
+
+class _RaisingCall:
+    """Counts the calls of one method from 0 and raises an exception in the chosen call."""
+
+    def __init__(self, index: int, error: Exception) -> None:
+        """Keep the index of the call that raises, and the exception to raise."""
+        self._index = index
+        self._error = error
+        self._calls = count()
+
+    def enter(self) -> None:
+        """Count one call, and raise the exception when it is the chosen call."""
+        if next(self._calls) == self._index:
+            raise self._error
+
+
+class RaisingFeeder(ListFeeder):
+    """A list feeder whose chosen step raises the given exception.
+
+    The index counts the steps of the iterator from 0, as ``yapypl.call.index`` does. The step
+    that finds the messages exhausted is a step too.
+    """
+
+    def __init__(
+        self,
+        messages: Sequence[StubMessage],
+        raising_index: int,
+        error: Exception,
+        *,
+        name: str,
+        description: str,
+    ) -> None:
+        """Keep the messages to give, the index of the step that raises, and the exception."""
+        super().__init__(messages, name=name, description=description)
+        self._raising = _RaisingCall(raising_index, error)
+
+    def produce(self) -> Iterator[StubMessage]:
+        """Return an iterator of the messages whose chosen step raises."""
+        for message in super().produce():
+            self._raising.enter()
+            yield message
+        self._raising.enter()
+
+
+class RaisingProcessor(UpperProcessor):
+    """An upper-case processor whose chosen ``handle()`` call raises the given exception.
+
+    The index counts the ``handle()`` calls from 0, as ``yapypl.call.index`` does.
+    """
+
+    def __init__(
+        self, raising_index: int, error: Exception, *, name: str, description: str
+    ) -> None:
+        """Keep the index of the call that raises, and the exception."""
+        super().__init__(name=name, description=description)
+        self._raising = _RaisingCall(raising_index, error)
+
+    def handle(self, message: StubMessage) -> StubMessage:
+        """Raise in the chosen call; in every other call, do as the upper-case processor."""
+        self._raising.enter()
+        return super().handle(message)
+
+
+class RaisingSplitter(WordSplitter):
+    """A word splitter whose chosen ``handle()`` call raises the given exception.
+
+    The index counts the ``handle()`` calls from 0, as ``yapypl.call.index`` does.
+    """
+
+    def __init__(
+        self, raising_index: int, error: Exception, *, name: str, description: str
+    ) -> None:
+        """Keep the index of the call that raises, and the exception."""
+        super().__init__(name=name, description=description)
+        self._raising = _RaisingCall(raising_index, error)
+
+    def handle(self, message: StubMessage) -> list[StubMessage]:
+        """Raise in the chosen call; in every other call, do as the word splitter."""
+        self._raising.enter()
+        return super().handle(message)
+
+
+class RaisingCollector(ListCollector):
+    """A list collector whose chosen call of one method raises the given exception.
+
+    The method is ``HandlerMethod.HANDLE`` or ``HandlerMethod.FINISH``. The index counts the
+    calls of that method from 0, as ``yapypl.call.index`` does.
+    """
+
+    def __init__(
+        self,
+        raising_index: int,
+        error: Exception,
+        method: HandlerMethod,
+        *,
+        name: str,
+        description: str,
+    ) -> None:
+        """Keep the index of the call that raises, the exception, and the method that raises."""
+        super().__init__(name=name, description=description)
+        self._raising = _RaisingCall(raising_index, error)
+        self._raising_method = method
+
+    def handle(self, message: StubMessage) -> None:
+        """Raise in the chosen call; in every other call, do as the list collector."""
+        self._enter(HandlerMethod.HANDLE)
+        super().handle(message)
+
+    def finish(self) -> list[StubMessage]:
+        """Raise in the chosen call; in every other call, do as the list collector."""
+        self._enter(HandlerMethod.FINISH)
+        return super().finish()
+
+    def _enter(self, method: HandlerMethod) -> None:
+        """Count one call of a method, when it is the method that raises."""
+        if method is self._raising_method:
+            self._raising.enter()
+
+
+class BlockingFeeder(ListFeeder):
+    """A list feeder whose first step waits until a test releases it.
+
+    The first step sets ``entered``, waits for ``release`` and then goes on as the list feeder.
+    A wait that is not released within ``RELEASE_WAIT_SECONDS`` ends with a ``TimeoutError``.
+    """
+
+    def __init__(self, messages: Sequence[StubMessage], *, name: str, description: str) -> None:
+        """Keep the messages to give, and create the two events."""
+        super().__init__(messages, name=name, description=description)
+        self.entered = threading.Event()
+        self.release = threading.Event()
+
+    def produce(self) -> Iterator[StubMessage]:
+        """Return an iterator of the messages whose first step waits for the release."""
+        self.entered.set()
+        if not self.release.wait(RELEASE_WAIT_SECONDS):
+            raise TimeoutError
+        yield from super().produce()

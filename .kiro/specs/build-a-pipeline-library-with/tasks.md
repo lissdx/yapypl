@@ -63,18 +63,18 @@ Then a review of the changed code against Requirement 13: every meaningful strin
   - [x] 2.3 Verify: V.
   - _Requirements: 9.1, 13.1, 13.2, 13.3, 13.4, 13.5, 13.7, 13.8, 13.9_
 
-- [ ] 3. Handler contracts in `_handler` (design §4.2)
-  - [ ] 3.1 Write `tests/_handler/test_handler.py`:
+- [x] 3. Handler contracts in `_handler` (design §4.2)
+  - [x] 3.1 Write `tests/_handler/test_handler.py`:
     - each base class's `role` is its `HandlerRole` member, and the constructor has no role parameter;
     - creating a handler without `name` or `description` raises `TypeError`;
     - `name` and `description` are read back;
     - the four bases are abstract in their methods.
-  - [ ] 3.2 Write `tests/stubs.py`: one frozen `Message` dataclass and stub handlers for every role, as design §11 lists:
+  - [x] 3.2 Write `tests/stubs.py`: one frozen `Message` dataclass and stub handlers for every role, as design §11 lists:
     - a list feeder, an upper-case processor, a word splitter, a list collector;
     - a variant of each role that raises on a chosen call;
     - a feeder that blocks on a `threading.Event`.
-  - [ ] 3.3 Implement `src/yapypl/_handler/_handler.py` (`Message`, `HandlerRole`, `HandlerMethod`, `Handler`, the four generic bases) and publish its names from `src/yapypl/_handler/__init__.py`. The docstrings of the four bases say that a subclass with its own `__init__` calls `super().__init__(name=..., description=...)`.
-  - [ ] 3.4 Verify: V.
+  - [x] 3.3 Implement `src/yapypl/_handler/_handler.py` (`Message`, `HandlerRole`, `HandlerMethod`, `Handler`, the four generic bases) and publish its names from `src/yapypl/_handler/__init__.py`. The docstrings of the four bases say that a subclass with its own `__init__` calls `super().__init__(name=..., description=...)`.
+  - [x] 3.4 Verify: V.
   - _Requirements: 2.1, 2.2, 2.3, 2.4, 2.5, 2.6, 2.7, 2.8, 2.9, 2.10, 9.4_
 
 - [ ] 4. Span names, outer spans, carrier and call spans in `_tracing` (design §7.1–§7.5)
