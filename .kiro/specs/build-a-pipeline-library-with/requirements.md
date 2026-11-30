@@ -213,7 +213,7 @@ The library knows nothing about the work its handlers do. It never reads the con
 4. THE library SHALL standardize every message it produces at two levels, both defined in one place: a common format that all messages share, and a specific format for each kind of message (error messages, warnings, info and log lines, printed output), each built on the common format. All four specific formats SHALL exist in this version, including those of kinds the code does not produce yet.
 5. THE library SHALL build every message it produces through the specific format of its kind and SHALL NOT write free-form message text inline, such as `"Error: cannot read file ..."`.
 6. THE error messages SHALL include the messages of `PipelineBuildError` and `PipelineRunError` and the status descriptions of the outer spans (Requirement 6.13).
-7. THE tests SHALL use the owners' names and formats and SHALL NOT write a copy of a named string or of a message text, including where they check the span names and attributes of Requirements 5 and 6.
+7. THE tests SHALL use the owners' names and formats where they can, and SHALL check every named string and format of the production package. WHERE a test has no other way to check one, such as the written-out value of a constant or the text a format function builds, it MAY write the literal.
 8. THE rule SHALL NOT apply to docstrings, comments, and the input data of tests and examples. THE message formats of criteria 4 to 6 SHALL apply only to the library's own messages: examples are user code and MAY print messages of their own.
 9. THE review of every change SHALL check this rule, because no automated check of Requirement 10 covers it.
 

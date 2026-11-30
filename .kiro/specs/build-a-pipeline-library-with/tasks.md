@@ -8,7 +8,7 @@ Build order for `requirements.md` and the approved `design.md`. Section numbers 
 - Create files only at the places listed in design §3.3. A file or place that is not listed there needs Yuri's decision first.
 - Dependencies change only in task 1.3 (`uv lock`). Every other command runs with `--locked` and must leave `uv.lock` unchanged (Requirement 11.4, 11.6).
 - In each task with tests, write the tests first, run them and see them fail, then implement until they pass.
-- Tests use the owners' names (enums, formatting functions, templates), never copies of literals (Requirement 13.7).
+- Tests use the owners' names where they can and write a literal only where they have no other way, such as the test of an owner checking its values (Requirement 13.7, PY-4.5).
 - Commit only when Yuri asks.
 - After each task, report as `.kiro/steering/implementation-rules.md` "Required report" asks: the change, new owners or modules, the commands run and their results, problems outside the task, and open decisions.
 

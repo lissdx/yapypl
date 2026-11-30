@@ -38,6 +38,7 @@ The implementer chooses detailed settings within these rules: the Ruff rule prof
 2. import-linter analyses the production package and `tests`; the production contracts permit test access (AD-5).
 3. Pyright includes `tests/`; inside it `reportPrivateUsage` and `reportPrivateImportUsage` are off, and the other checks stay on.
 4. pytest runs the tests.
+5. A test follows the project's rules where it can, and takes the next step only when the previous one cannot check the behaviour: first the production names and constants as they are; then the same constants with changed values, for example patched in the test; last a literal, a magic string or number, for example the written-out value of a constant it checks.
 
 ## PY-5 — Ruff
 

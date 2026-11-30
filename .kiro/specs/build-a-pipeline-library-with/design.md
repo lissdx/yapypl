@@ -695,7 +695,7 @@ The test command is Requirement 9.1's `uv run pytest`, plus the `--locked` asser
   - a feeder that blocks on a `threading.Event`, for cancellation tests.
   
   No network access (9.4). A test module may import the stubs with a relative import, such as `from ..stubs import ...` in `tests/_stage/`; Pyright resolves it. The absolute `tests.stubs` does not resolve, because Pyright's execution environment for `tests` (§10.3) has `tests/` as its root.
-- **Names, not literals** (13.7): expected span names come from `outer_span_name` and `call_span_name`, attribute keys from `SpanAttribute`, roles and methods from `HandlerRole` and `HandlerMethod`, and error texts from the templates and `error_message`.
+- **Names first, literals when needed** (13.7): tests use the owners' names where they can, such as expected span names from `outer_span_name`. The test of an owner (`outer_span_name`, `call_span_name`, `SpanAttribute`, `HandlerRole`, `HandlerMethod`, the templates and the message formats) writes out the values it checks, because it has no other way to catch a wrong value.
 - **Coverage map** (9.3):
 
 | File | Covers |
