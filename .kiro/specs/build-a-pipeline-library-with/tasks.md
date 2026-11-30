@@ -127,7 +127,8 @@ Then a review of the changed code against Requirement 13: every meaningful strin
   - _Requirements: 3.3, 3.4, 3.6, 3.7, 4.1, 4.3, 4.4, 6.5, 6.6, 6.9, 6.10, 6.12, 13.6_
 
 - [ ] 7. The feeder stage (design §6.3)
-  - [ ] 7.1 Write `tests/_stage/test_feeder.py`:
+  - [ ] 7.1 Move the code that `tests/_stage/test_processor.py` shares with the other stage tests to `tests/_stage/harness.py` (design §11): building a stage with its streams, run control and tracer, feeding and receiving, waiting, and reading spans. `test_processor.py` imports it from there, and its tests pass with their assertions unchanged.
+  - [ ] 7.2 Write `tests/_stage/test_feeder.py`, using the harness:
     - one outer span per step, each the root of its own trace, ended with `UNSET` before its message is sent, with its carrier attached to the envelope;
     - `produce()` runs in a worker thread inside the first step's call span;
     - every step's call span is a child of its step's outer span;
@@ -135,12 +136,12 @@ Then a review of the changed code against Requirement 13: every meaningful strin
     - a raising step ends its outer span with `ERROR` and the failure description;
     - a run cancelled during a blocking step ends that outer span with `ERROR` and the cancelled description, and the cancellation propagates;
     - no span covers the whole run.
-  - [ ] 7.2 Implement `src/yapypl/_stage/_feeder.py`, with its `END` sentinel and `mark_exhausted_step` helper in the same file (D3). Publish `FeederStage`.
-  - [ ] 7.3 Verify: V.
+  - [ ] 7.3 Implement `src/yapypl/_stage/_feeder.py`, with its `END` sentinel and `mark_exhausted_step` helper in the same file (D3). Publish `FeederStage`.
+  - [ ] 7.4 Verify: V.
   - _Requirements: 2.5, 3.7, 5.1, 5.2, 6.1, 6.2, 6.5, 6.8, 6.11, 6.13_
 
 - [ ] 8. The splitter stage (design §6.4)
-  - [ ] 8.1 Write `tests/_stage/test_splitter.py`:
+  - [ ] 8.1 Write `tests/_stage/test_splitter.py`, using the harness of task 7.1:
     - parts are sent in the returned order, each with the input's carrier and message index;
     - zero parts sends nothing;
     - `yapypl.splitter.parts` equals the number of parts;
@@ -151,7 +152,7 @@ Then a review of the changed code against Requirement 13: every meaningful strin
   - _Requirements: 2.7, 3.6, 6.4, 6.5, 6.7_
 
 - [ ] 9. The collector stage (design §6.4)
-  - [ ] 9.1 Write `tests/_stage/test_collector.py`:
+  - [ ] 9.1 Write `tests/_stage/test_collector.py`, using the harness of task 7.1:
     - `handle()` runs for every message in order;
     - after the consumer ends, `finish()` runs once, in its own trace root, without `MESSAGE_INDEX`, and its result is kept;
     - `finish()` also runs with no messages;

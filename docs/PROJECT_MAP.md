@@ -67,6 +67,7 @@ yapypl/
 │   │   └── test_handler.py
 │   ├── _stage/
 │   │   ├── __init__.py
+│   │   ├── harness.py
 │   │   ├── test_producer_consumer.py
 │   │   ├── test_feeder.py
 │   │   ├── test_processor.py
@@ -110,5 +111,6 @@ yapypl/
 | `tests/` | Tests of the library, the only test-code scope; their folders mirror `src/yapypl/` | Run them with the test command of `README.md` |
 | `tests/conftest.py` | The shared fixtures: the AnyIO backend and the in-memory span exporter | Lets the tests run pipelines and check the spans they emit |
 | `tests/stubs.py` | Stub messages and stub handlers for every role | The only messages and handlers the tests use |
+| `tests/_stage/harness.py` | The test code the stage tests share: building a stage with its streams, run control and tracer, feeding and receiving, waiting, reading spans | Used by the tests of the four stages |
 | `examples/` | Three runnable examples in learning order (`hello_world.py`, `word_count.py`, `jsonl_to_csv.py`), each a composition root that sets up tracing and runs a small pipeline | Show how an application uses yapypl |
 | `examples/data/` | The input files of the examples: `words.txt` and `orders.jsonl` | Read by `word_count.py` and `jsonl_to_csv.py` |

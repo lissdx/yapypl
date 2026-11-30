@@ -108,7 +108,7 @@ tests/
 ├── test_tracing_config.py Requirement 7
 ├── _core/__init__.py, _core/test_formats.py
 ├── _handler/__init__.py, _handler/test_handler.py
-├── _stage/__init__.py, _stage/test_producer_consumer.py, _stage/test_feeder.py, _stage/test_processor.py, _stage/test_splitter.py, _stage/test_collector.py
+├── _stage/__init__.py, _stage/harness.py, _stage/test_producer_consumer.py, _stage/test_feeder.py, _stage/test_processor.py, _stage/test_splitter.py, _stage/test_collector.py
 └── _tracing/__init__.py, _tracing/test_spans.py, _tracing/test_format.py
 examples/
 ├── hello_world.py
@@ -271,7 +271,7 @@ async def _call[T](
 ) -> T:
 ```
 
-1. `await anyio.lowlevel.checkpoint_if_cancelled()`, so that no new handler call starts after the run stops (4.1).
+1. `await anyio.lowlevel.checkpoint_if_cancelled()`, so that no new handler call starts after the run stops (4.1). One exception is accepted (Yuri's decision, 2026-11-30): a stop that arrives after this check, while AnyIO hands the call to the worker thread, does not prevent the call. The call runs, and its result is discarded.
 2. It builds `CallSpanInfo`: pipeline name, handler role, name and description, stage index, method, this stage's count of calls of `method`, and the message index. It then increments the count.
 3. `await anyio.to_thread.run_sync(run_in_call_span, tracer, info, parent, invoke, annotate)`. The handler runs in a worker thread, inside a call span that starts and ends in that thread (3.3, 6.9, 6.10). `abandon_on_cancel` keeps its default `False`, so the stage waits for the thread to return even when the run is cancelled (4.3, 4.5).
 4. If `invoke` raises an `Exception`: `RunControl.fail(StageFailure(...))`, then it raises the private `HandlerFailedError`. `Stage.run` catches `HandlerFailedError` and returns.
@@ -316,7 +316,7 @@ For each step, with `index` starting at 0:
 
 ### 6.4 Processor, splitter and collector stages
 
-- **Processor:** `async for envelope in consumer`: `result = await _call(HANDLE, lambda: handler.handle(envelope.message), parent_context(envelope.carrier), envelope.message_index)`, then `await producer.send(envelope.with_message(result))`. After the loop it closes its producer (3.7).
+- **Processor:** `async for envelope in consumer`: `result = await _call(HANDLE, functools.partial(handler.handle, envelope.message), parent_context(envelope.carrier), envelope.message_index)`, then `await producer.send(envelope.with_message(result))`. After the loop it closes its producer (3.7).
 - **Splitter:** the same, but `invoke` returns `tuple(handler.handle(message))`, so the parts are materialised in the worker thread. `annotate=mark_splitter_parts` sets `yapypl.splitter.parts` (6.7). The parts are then sent in order with the input's carrier and index (3.6, 6.4).
 - **Collector:** `async for envelope in consumer`: `_call(HANDLE, ...)`. After the loop: `await anyio.lowlevel.checkpoint_if_cancelled()`, then `result = await _call(FINISH, handler.finish, root_context(), None)` (3.8, 3.9, 5.3). The result is kept for `Pipeline.run`.
 
@@ -697,6 +697,7 @@ The test command is Requirement 9.1's `uv run pytest`, plus the `--locked` asser
   - a feeder that blocks on a `threading.Event`, for cancellation tests.
   
   No network access (9.4). A test module may import the stubs with a relative import, such as `from ..stubs import ...` in `tests/_stage/`; Pyright resolves it. The absolute `tests.stubs` does not resolve, because Pyright's execution environment for `tests` (§10.3) has `tests/` as its root. A later task adds to `tests/stubs.py` the stubs its tests need.
+- **Stage harness** (`tests/_stage/harness.py`): the test code that the stage tests share. It builds a stage with its streams, run control and tracer, feeds and receives envelopes, waits for a condition, and reads spans. The tests of the processor, feeder, splitter and collector stages import it relatively (`from .harness import ...`); a later task adds to it what its tests share (Yuri's decision, 2026-11-30).
 - **Names first, literals when needed** (13.7): tests use the owners' names where they can, such as expected span names from `outer_span_name`. The test of an owner (`outer_span_name`, `call_span_name`, `SpanAttribute`, `HandlerRole`, `HandlerMethod`, the templates and the message formats) writes out the values it checks, because it has no other way to catch a wrong value.
 - **Coverage map** (9.3):
 
