@@ -6,9 +6,7 @@ from typing import TYPE_CHECKING
 import anyio
 import pytest
 
-from yapypl._stage._consumer import Consumer
-from yapypl._stage._envelope import Envelope
-from yapypl._stage._producer import Producer
+from yapypl._stage import Consumer, Envelope, Producer
 
 from ..stubs import StubMessage
 

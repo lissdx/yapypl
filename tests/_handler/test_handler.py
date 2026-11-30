@@ -19,12 +19,14 @@ from yapypl._handler import (
 
 from ..stubs import (
     BlockingFeeder,
+    BlockingProcessor,
     ListCollector,
     ListFeeder,
     RaisingCollector,
     RaisingFeeder,
     RaisingProcessor,
     RaisingSplitter,
+    RecordingProcessor,
     StubMessage,
     UpperProcessor,
     WordSplitter,
@@ -78,6 +80,8 @@ STUBS: list[tuple[type[Handler], Callable[..., Handler]]] = [
     (SplitterHandler, partial(RaisingSplitter, RAISING_INDEX, ERROR)),
     (CollectorHandler, partial(RaisingCollector, RAISING_INDEX, ERROR, HandlerMethod.HANDLE)),
     (FeederHandler, partial(BlockingFeeder, MESSAGES)),
+    (ProcessorHandler, RecordingProcessor),
+    (ProcessorHandler, BlockingProcessor),
 ]
 
 CREATORS = [create for _, create in STUBS]

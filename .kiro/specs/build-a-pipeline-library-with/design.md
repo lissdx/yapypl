@@ -274,7 +274,7 @@ async def _call[T](
 1. `await anyio.lowlevel.checkpoint_if_cancelled()`, so that no new handler call starts after the run stops (4.1).
 2. It builds `CallSpanInfo`: pipeline name, handler role, name and description, stage index, method, this stage's count of calls of `method`, and the message index. It then increments the count.
 3. `await anyio.to_thread.run_sync(run_in_call_span, tracer, info, parent, invoke, annotate)`. The handler runs in a worker thread, inside a call span that starts and ends in that thread (3.3, 6.9, 6.10). `abandon_on_cancel` keeps its default `False`, so the stage waits for the thread to return even when the run is cancelled (4.3, 4.5).
-4. If `invoke` raises an `Exception`: `RunControl.fail(StageFailure(...))`, then it raises the private `HandlerFailed`. `Stage.run` catches `HandlerFailed` and returns.
+4. If `invoke` raises an `Exception`: `RunControl.fail(StageFailure(...))`, then it raises the private `HandlerFailedError`. `Stage.run` catches `HandlerFailedError` and returns.
 
 `Stage.run` always closes the stage's `Producer` and `Consumer` in `finally`. On a failure, `RunControl.fail` has already cancelled the scope, so downstream stages see the cancellation and not an end of stream. The collector also checks for cancellation before `finish()` (§6.4), which keeps 4.1 true even if a closed stream is seen first.
 
@@ -308,7 +308,7 @@ For each step, with `index` starting at 0:
 1. `outer = open_outer_span(tracer, pipeline_name, index)`. This is the root of a new trace (5.2, 6.1, 6.2).
 2. `step = await _call(PRODUCE, self._next, context_of(outer), index, annotate=mark_exhausted_step)`. On the first step, `_next` calls `handler.produce()` and keeps the iterator. Every step returns `next(iterator, END)`, where `END` is a private sentinel. `produce()` therefore runs in a worker thread inside the first step's call span.
 3. `await anyio.lowlevel.checkpoint_if_cancelled()`.
-4. If step 2 or 3 stopped the run (`HandlerFailed`, or the backend's cancellation class), then `fail_outer_span(outer, control.stop_description())` and re-raise (6.13).
+4. If step 2 or 3 stopped the run (`HandlerFailedError`, or the backend's cancellation class), then `fail_outer_span(outer, control.stop_description())` and re-raise (6.13).
 5. If `step is END`: `end_outer_span(outer, exhausted=True)` (6.8), close the producer, and return (3.7).
 6. Otherwise: `envelope = Envelope(step, carrier_of(outer), index)`, then `end_outer_span(outer)` (6.11), then `await producer.send(envelope)` (3.5), then `index += 1`.
 
@@ -696,7 +696,7 @@ The test command is Requirement 9.1's `uv run pytest`, plus the `--locked` asser
   - for each role, a variant that raises on a chosen call;
   - a feeder that blocks on a `threading.Event`, for cancellation tests.
   
-  No network access (9.4). A test module may import the stubs with a relative import, such as `from ..stubs import ...` in `tests/_stage/`; Pyright resolves it. The absolute `tests.stubs` does not resolve, because Pyright's execution environment for `tests` (§10.3) has `tests/` as its root.
+  No network access (9.4). A test module may import the stubs with a relative import, such as `from ..stubs import ...` in `tests/_stage/`; Pyright resolves it. The absolute `tests.stubs` does not resolve, because Pyright's execution environment for `tests` (§10.3) has `tests/` as its root. A later task adds to `tests/stubs.py` the stubs its tests need.
 - **Names first, literals when needed** (13.7): tests use the owners' names where they can, such as expected span names from `outer_span_name`. The test of an owner (`outer_span_name`, `call_span_name`, `SpanAttribute`, `HandlerRole`, `HandlerMethod`, the templates and the message formats) writes out the values it checks, because it has no other way to catch a wrong value.
 - **Coverage map** (9.3):
 

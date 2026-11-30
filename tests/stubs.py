@@ -5,6 +5,8 @@ from dataclasses import dataclass
 from itertools import count
 from typing import TYPE_CHECKING
 
+from opentelemetry import trace
+
 from yapypl._handler import (
     CollectorHandler,
     FeederHandler,
@@ -16,6 +18,8 @@ from yapypl._handler import (
 
 if TYPE_CHECKING:
     from collections.abc import Iterator, Sequence
+
+    from opentelemetry.trace import SpanContext
 
 # The longest time, in seconds, that a blocking stub waits for its release. A wait that no test
 # releases ends with an exception after this time, so that no test run can hang.
@@ -212,3 +216,49 @@ class BlockingFeeder(ListFeeder):
         if not self.release.wait(RELEASE_WAIT_SECONDS):
             raise TimeoutError
         yield from super().produce()
+
+
+class RecordingProcessor(UpperProcessor):
+    """An upper-case processor that records where each ``handle()`` call runs.
+
+    ``thread_idents`` gets the ident of the thread of each call, and ``span_contexts`` the context
+    of the span that is current in the call, both in call order.
+    """
+
+    def __init__(self, *, name: str, description: str) -> None:
+        """Start with no call."""
+        super().__init__(name=name, description=description)
+        self.thread_idents: list[int] = []
+        self.span_contexts: list[SpanContext] = []
+
+    def handle(self, message: StubMessage) -> StubMessage:
+        """Record the thread and the current span; then do as the upper-case processor."""
+        self.thread_idents.append(threading.get_ident())
+        self.span_contexts.append(trace.get_current_span().get_span_context())
+        return super().handle(message)
+
+
+class BlockingProcessor(UpperProcessor):
+    """An upper-case processor whose ``handle()`` calls wait until a test releases them.
+
+    Each call sets ``entered`` and waits for ``release``. It then raises the exception that the
+    processor was created with, or does as the upper-case processor when there is none.
+    ``release`` stays set after the first release, so every later call goes straight on. A wait
+    that is not released within ``RELEASE_WAIT_SECONDS`` ends with a ``TimeoutError``.
+    """
+
+    def __init__(self, error: Exception | None = None, *, name: str, description: str) -> None:
+        """Keep the exception to raise after the release, if any, and create the two events."""
+        super().__init__(name=name, description=description)
+        self._error = error
+        self.entered = threading.Event()
+        self.release = threading.Event()
+
+    def handle(self, message: StubMessage) -> StubMessage:
+        """Wait for the release; then raise the exception, or do as the upper-case processor."""
+        self.entered.set()
+        if not self.release.wait(RELEASE_WAIT_SECONDS):
+            raise TimeoutError
+        if self._error is not None:
+            raise self._error
+        return super().handle(message)

@@ -107,8 +107,8 @@ Then a review of the changed code against Requirement 13: every meaningful strin
   - [x] 5.3 Verify: V.
   - _Requirements: 3.2, 3.5, 3.6, 3.7, 6.3, 6.4_
 
-- [ ] 6. Run control, the Stage base and the processor stage (design §6.1, §6.4, §6.5, §8.3)
-  - [ ] 6.1 Write `tests/_stage/test_processor.py`, running a `ProcessorStage` between a test feeding side and a test receiving side:
+- [x] 6. Run control, the Stage base and the processor stage (design §6.1, §6.4, §6.5, §8.3)
+  - [x] 6.1 Write `tests/_stage/test_processor.py`, running a `ProcessorStage` between a test feeding side and a test receiving side:
     - each result is sent on with the input's carrier and message index;
     - the handler runs in a worker thread, not the event loop thread;
     - the call span's parent is the outer span from the carrier and never the current context, its attributes match 6.6, and it is current inside `handle()`;
@@ -117,13 +117,13 @@ Then a review of the changed code against Requirement 13: every meaningful strin
     - a second failure is recorded on its own span and not in `RunControl`;
     - no handler call starts after the scope is cancelled;
     - the producer is closed after the last message.
-  - [ ] 6.2 Implement `src/yapypl/_stage/_control.py`:
+  - [x] 6.2 Implement `src/yapypl/_stage/_control.py`:
     - `RunControl`;
     - `StageFailure`, whose `description` is built with `FAILURE_TEMPLATE`;
     - `CANCELLED_TEMPLATE`;
     - `stop_description`.
-  - [ ] 6.3 Implement `src/yapypl/_stage/_stage.py` (`Stage`, `_call`, the private `HandlerFailed`) and `src/yapypl/_stage/_processor.py`. Publish `ProcessorStage`, `Producer`, `Consumer`, `Envelope`, `RunControl` and `StageFailure` from `src/yapypl/_stage/__init__.py`.
-  - [ ] 6.4 Verify: V.
+  - [x] 6.3 Implement `src/yapypl/_stage/_stage.py` (`Stage`, `_call`, the private `HandlerFailedError`) and `src/yapypl/_stage/_processor.py`. Publish `ProcessorStage`, `Producer`, `Consumer`, `Envelope`, `RunControl` and `StageFailure` from `src/yapypl/_stage/__init__.py`.
+  - [x] 6.4 Verify: V.
   - _Requirements: 3.3, 3.4, 3.6, 3.7, 4.1, 4.3, 4.4, 6.5, 6.6, 6.9, 6.10, 6.12, 13.6_
 
 - [ ] 7. The feeder stage (design §6.3)
