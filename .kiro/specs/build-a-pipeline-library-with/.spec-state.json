@@ -1,0 +1,230 @@
+{
+  "decisions": [
+    {
+      "id": "design-modules",
+      "title": "D1: Split yapypl into the root module plus four private nested modules (_core, _handler, _tracing, _stage) with layers _pipeline : _errors > _stage > _tracing | _handler > _core?",
+      "options": ["Yes, this split and these layers", "Fewer modules: one yapypl module with private files only"],
+      "recommended": "Yes, this split and these layers",
+      "answer": "Yes, this split and these layers"
+    },
+    {
+      "id": "design-no-stream-wrappers",
+      "title": "D2: Drop the skeleton's producer and consumer wrappers; stages use AnyIO stream ends directly with a private Envelope?",
+      "options": ["Drop them", "Keep Producer and Consumer wrappers"],
+      "recommended": "Drop them",
+      "answer": "Keep Producer and Consumer wrappers"
+    },
+    {
+      "id": "design-stage-files",
+      "title": "D3: One file per stage role beside the Stage base?",
+      "options": ["One file per role", "All four stage roles in one file"],
+      "recommended": "One file per role",
+      "answer": "One file per role"
+    },
+    {
+      "id": "design-message-format",
+      "title": "D4: Common message format '[yapypl] <LABEL> <body>' with labels ERROR, WARNING, INFO, OUTPUT and key=value log lines?",
+      "options": ["Yes, this format", "Another format"],
+      "recommended": "Yes, this format",
+      "answer": "Yes, this format"
+    },
+    {
+      "id": "design-format-span-type",
+      "title": "D5: Type format_span's parameter as the SDK's ReadableSpan imported only under TYPE_CHECKING?",
+      "options": ["ReadableSpan under TYPE_CHECKING", "A yapypl Protocol (adds a public name)"],
+      "recommended": "ReadableSpan under TYPE_CHECKING",
+      "answer": "ReadableSpan under TYPE_CHECKING"
+    },
+    {
+      "id": "design-generics",
+      "title": "D6: Generic handler bases and a Pipeline generic in its result type?",
+      "options": ["Yes, generics as designed", "No generics"],
+      "recommended": "Yes, generics as designed",
+      "answer": "Yes, generics as designed"
+    },
+    {
+      "id": "design-python-pin",
+      "title": "D7: Pin .python-version to 3.14.5 (PY-10)?",
+      "options": ["Pin 3.14.5", "Keep 3.14"],
+      "recommended": "Pin 3.14.5",
+      "answer": "Keep 3.14"
+    },
+    {
+      "id": "span-line-status",
+      "title": "Should the readable span line also show the span's status, so that a failed call reads as failed?",
+      "options": [
+        "Add the status to the line when it is ERROR",
+        "Keep the five fields only"
+      ],
+      "recommended": "Add the status to the line when it is ERROR",
+      "answer": "Add the status to the line when it is ERROR"
+    },
+    {
+      "id": "call-span-parent",
+      "title": "Which span is the parent of a processor, splitter or collector call span?",
+      "options": [
+        "The call span that produced its input message (one path per message)",
+        "The run's root span (all call spans flat under it)"
+      ],
+      "recommended": "The call span that produced its input message (one path per message)",
+      "answer": "Neither: the feeder stage opens one outer span per feeder message; its W3C traceparent travels next to the message; every call span is a child of that outer span; the collector ends it; on failure or cancellation every open outer span ends with ERROR"
+    },
+    {
+      "id": "outer-span-trace",
+      "title": "Is each outer span a child of the run's root span (one trace per run), or the root of its own trace with a span link to the run's root span (one trace per feeder message)?",
+      "options": [
+        "Child of the run's root span (one trace per run)",
+        "Root of its own trace, linked to the run's root span (one trace per message)"
+      ],
+      "recommended": "Child of the run's root span (one trace per run)",
+      "answer": "Root of its own trace (one trace per feeder message); no span for the whole run"
+    },
+    {
+      "id": "handler-descriptions-span",
+      "title": "With no run span, where do the pipeline's handler names and descriptions go in the traces?",
+      "options": [
+        "On every outer span, as the pipeline's shape in each trace",
+        "On every call span, as yapypl.handler.description",
+        "Nowhere in the traces"
+      ],
+      "recommended": "On every outer span, as the pipeline's shape in each trace",
+      "answer": "On every call span: the handler's role, name and short description as span attributes"
+    },
+    {
+      "id": "splitter-outer-span",
+      "title": "After a splitter, how do the parts relate to the outer span of their input message?",
+      "options": [
+        "All parts share the input's outer span; the collector ends it after the last part, the splitter if zero parts leave none",
+        "Each part gets its own outer span, a child of the input's outer span, which ends when its last part's span ends"
+      ],
+      "recommended": "All parts share the input's outer span; the collector ends it after the last part, the splitter if zero parts leave none",
+      "answer": "The parts carry the same outer span context as their input; nobody ends the outer span after the split"
+    },
+    {
+      "id": "outer-span-lifetime",
+      "title": "When does the outer span of a feeder message end?",
+      "options": [
+        "The collector ends it after the message; open outer spans end with ERROR on failure",
+        "The feeder stage ends it at once, right after attaching its context to the message (short outer span)"
+      ],
+      "recommended": "The feeder stage ends it at once, right after attaching its context to the message (short outer span)",
+      "answer": "The feeder stage ends it at once, right after attaching its context to the message (short outer span)"
+    },
+    {
+      "id": "metrics-scope",
+      "title": "Does this version emit OpenTelemetry metrics as well as spans?",
+      "options": [
+        "Spans only",
+        "Spans plus per-stage metrics (calls, errors, call duration)"
+      ],
+      "recommended": "Spans only",
+      "answer": "Spans only"
+    },
+    {
+      "id": "stage-workers",
+      "title": "How many handler calls may run at once in one stage?",
+      "options": [
+        "One per stage; message order preserved",
+        "Configurable workers on processor and splitter stages"
+      ],
+      "recommended": "One per stage; message order preserved",
+      "answer": "One per stage; message order preserved"
+    },
+    {
+      "id": "steer-layout",
+      "title": "Requirement 8.6 fixes the skeleton file layout (no underscores, separate producer/consumer files); PY-1.3, PY-2.7 and implementation rules 1, 8, 9 want private names and a layout chosen by the design. Which wins?",
+      "options": [
+        "Steering: drop 8.6; the design declares modules and private layout and updates PROJECT_MAP",
+        "Skeleton: keep the current file names and files"
+      ],
+      "recommended": "Steering: drop 8.6; the design declares modules and private layout and updates PROJECT_MAP",
+      "answer": "Steering: drop 8.6; the design declares modules and private layout and updates PROJECT_MAP"
+    },
+    {
+      "id": "steer-checks",
+      "title": "AD-10, PY-3, PY-4 and PY-5 require Ruff, Pyright, import-linter and pytest; the requirements name only pytest. Add a checks requirement?",
+      "options": [
+        "Add a checks requirement, configured in pyproject.toml",
+        "Leave checks to the design and tasks"
+      ],
+      "recommended": "Add a checks requirement, configured in pyproject.toml",
+      "answer": "Add a checks requirement, configured in pyproject.toml"
+    },
+    {
+      "id": "steer-entry-points",
+      "title": "AD-8 and AD-9 require documented, stable entry points that run on the pinned uv.lock without changing it. Add them to the requirements?",
+      "options": [
+        "Add them, documented in README",
+        "Leave them to the design"
+      ],
+      "recommended": "Add them, documented in README",
+      "answer": "Add them, documented in README"
+    },
+    {
+      "id": "steer-python",
+      "title": "Requirement 8.1 says Python 3.14 or later; PY-10 says CPython 3.14 is the supported branch with a pinned patch release. Which wording?",
+      "options": [
+        "Support CPython 3.14 only, pin the patch in .python-version, keep requires-python >=3.14",
+        "Cap requires-python at <3.15 and pin the patch",
+        "Keep 8.1 as drafted"
+      ],
+      "recommended": "Support CPython 3.14 only, pin the patch in .python-version, keep requires-python >=3.14",
+      "answer": "Keep requires-python >=3.14; declare the Python 3.14 classifier and a README line 'Tested on CPython 3.14; newer versions should work but are not tested'; development and checks run on the version in .python-version"
+    },
+    {
+      "id": "steer-examples",
+      "title": "examples/ is neither production nor test code. What may it import and which checks cover it?",
+      "options": [
+        "Public yapypl API only; Ruff and Pyright with reportPrivateUsage=error cover examples/",
+        "Leave examples outside the checks"
+      ],
+      "recommended": "Public yapypl API only; Ruff and Pyright with reportPrivateUsage=error cover examples/",
+      "answer": "Public yapypl API only; Ruff and Pyright with reportPrivateUsage=error cover examples/"
+    },
+    {
+      "id": "steer-contract-fields",
+      "title": "Implementation rule 7: PipelineError base and the five PipelineRunError attributes have no named consumer. Trim them?",
+      "options": [
+        "Trim: PipelineRunError keeps a message naming pipeline, stage, handler and method, plus __cause__; no base class",
+        "Keep them as drafted"
+      ],
+      "recommended": "Trim: PipelineRunError keeps a message naming pipeline, stage, handler and method, plus __cause__; no base class",
+      "answer": "Trim: PipelineRunError keeps a message naming pipeline, stage, handler and method, plus __cause__; no base class"
+    }
+    ,{
+      "id": "magic-strings-tests",
+      "title": "May a test write a published literal (span name, attribute key) once, to pin the format the requirements state?",
+      "options": [
+        "Yes: one format test per published string writes the literal once; every other test uses the names",
+        "No: tests use only the names; the literal appears only at its owner"
+      ],
+      "recommended": "Yes: one format test per published string writes the literal once; every other test uses the names",
+      "answer": "No: tests use only the names; the literal appears only at its owner"
+    },
+    {
+      "id": "message-kinds-scope",
+      "title": "Requirement 13.4 lists four message kinds; this version produces only error messages and printed output (logs are out of scope). Which specific formats does the design define now?",
+      "options": [
+        "Only the kinds the code produces now: errors and printed output, plus the common format",
+        "All four kinds now: errors, warnings, info and log lines, printed output"
+      ],
+      "recommended": "Only the kinds the code produces now: errors and printed output, plus the common format",
+      "answer": "All four kinds now: errors, warnings, info and log lines, printed output"
+    },
+    {
+      "id": "message-formats-examples",
+      "title": "Examples may use only the public API (12.2), and the message formats are not in it (8.6). Where do the message formats of examples/ live?",
+      "options": [
+        "examples/ owns its own formats in one module shared by the examples; yapypl owns the library's",
+        "Publish yapypl's message formats in the public API; examples use them",
+        "Examples are exempt from the message formats"
+      ],
+      "recommended": "examples/ owns its own formats in one module shared by the examples; yapypl owns the library's",
+      "answer": "Examples are exempt from the message formats"
+    }
+  ],
+  "blocking": "Waiting for the review of tasks.md; then the plan is ready to execute.",
+  "context": {
+    "template": "rag-chunking-study src/chunking_study/pipeline/ (Pipeline builder, Stage, handlers, AnyIO streams)"
+  }
+}
