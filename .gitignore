@@ -1,9 +1,8 @@
 # macOS
 .DS_Store
 
-# IDE and local agent settings
+# IDE settings
 .idea/
-.claude/
 
 # Secrets and local environment
 .env
