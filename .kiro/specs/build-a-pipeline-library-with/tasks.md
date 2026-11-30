@@ -194,9 +194,10 @@ Then a review of the changed code against Requirement 13: every meaningful strin
     - an application attribute such as `example.order.id` is never shown;
     - every line is a `log_line` ending with `os.linesep`;
     - `ConsoleSpanExporter(formatter=format_span)` accepts it.
-  - [ ] 11.2 Write `tests/test_api.py`: the public names of `yapypl` (names without a leading underscore) are exactly the `__name__`s of the nine objects of design §4.1, taken from their private modules.
+  - [ ] 11.2 Write `tests/test_api.py`: the public names of `yapypl` (names without a leading underscore) are exactly the `__name__`s of the nine objects of design §4.1, taken from their private modules. Then remove the list `PUBLISHED` and its test from `tests/test_pipeline.py`: `tests/test_api.py` is the one owner of the public names.
   - [ ] 11.3 Implement `src/yapypl/_tracing/_format.py` with `LineField`, `DURATION_FORMAT` and `format_span` (`ReadableSpan` imported only under `TYPE_CHECKING`, D5). Publish it from `src/yapypl/_tracing/__init__.py` and re-export it from `src/yapypl/__init__.py`.
-  - [ ] 11.4 Verify: V, then check that every acceptance criterion of Requirements 1–7 and 14 is covered by at least one test, using the coverage map of design §11; list any gap in the report.
+  - [ ] 11.4 In `tests/_stage/harness.py` and `tests/_stage/test_producer_consumer.py`, replace `BUFFER_SIZE = 0` with `_NO_BUFFER` of `yapypl._pipeline`, the production owner of "no buffer" (PY-4.5).
+  - [ ] 11.5 Verify: V, then check that every acceptance criterion of Requirements 1–7 and 14 is covered by at least one test, using the coverage map of design §11; list any gap in the report.
   - _Requirements: 8.6, 8.7, 8.8, 9.3, 14.1, 14.2, 14.3, 14.4, 14.5, 14.6, 14.7, 14.8, 14.9_
 
 - [ ] 12. Examples (design §12)

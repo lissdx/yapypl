@@ -562,6 +562,7 @@ Each text is built through `error_message`. `{p}` is `quoted(pipeline name)` and
 | a second call fails while the first failure is handled | its call span records it; `RunControl` ignores it | 4.4 |
 | `finish()` raises | a failure with method `finish` | 4.1, 4.2 |
 | a build rule is broken | `PipelineBuildError` before any handler call | 1.3–1.9 |
+| a handler raises a `BaseException` that is not an `Exception`, such as `SystemExit` or `asyncio.CancelledError` | outside the handler contract: a handler failure is an `Exception`. The run stops, but `run()` may raise something other than `PipelineRunError`, such as an exception group (Yuri's decision, 2026-11-30) | — |
 
 ## 10. Package, checks and entry points
 
@@ -697,7 +698,7 @@ The test command is Requirement 9.1's `uv run pytest`, plus the `--locked` asser
   - a feeder that blocks on a `threading.Event`, for cancellation tests.
   
   No network access (9.4). A test module may import the stubs with a relative import, such as `from ..stubs import ...` in `tests/_stage/`; Pyright resolves it. The absolute `tests.stubs` does not resolve, because Pyright's execution environment for `tests` (§10.3) has `tests/` as its root. A later task adds to `tests/stubs.py` the stubs its tests need.
-- **Stage harness** (`tests/_stage/harness.py`): the test code that the stage tests share. It builds a stage with its streams, run control and tracer, feeds and receives envelopes, waits for a condition, and reads spans. The tests of the processor, feeder, splitter and collector stages import it relatively (`from .harness import ...`); a later task adds to it what its tests share (Yuri's decision, 2026-11-30).
+- **Stage harness** (`tests/_stage/harness.py`): the test code that the stage tests and the pipeline tests share. It builds a stage with its streams, run control and tracer, feeds and receives envelopes, waits for a condition, and reads spans. The tests of the processor, feeder, splitter and collector stages import it relatively (`from .harness import ...`); `tests/test_pipeline.py` and `tests/test_tracing_config.py` import its general helpers (`from ._stage.harness import ...`). A later task adds to it what its tests share (Yuri's decision, 2026-11-30).
 - **Names first, literals when needed** (13.7): tests use the owners' names where they can, such as expected span names from `outer_span_name`. The test of an owner (`outer_span_name`, `call_span_name`, `SpanAttribute`, `HandlerRole`, `HandlerMethod`, the templates and the message formats) writes out the values it checks, because it has no other way to catch a wrong value.
 - **Coverage map** (9.3):
 
