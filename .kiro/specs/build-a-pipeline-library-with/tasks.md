@@ -97,14 +97,14 @@ Then a review of the changed code against Requirement 13: every meaningful strin
   - [x] 4.4 Verify: V.
   - _Requirements: 5.2, 5.3, 6.1, 6.2, 6.3, 6.5, 6.6, 6.7, 6.8, 6.9, 6.10, 6.11, 6.12, 7.1, 7.4, 7.5, 7.6, 9.2, 13.1, 13.3_
 
-- [ ] 5. Envelope, Producer and Consumer in `_stage` (design §6.2)
-  - [ ] 5.1 Write `tests/_stage/test_producer_consumer.py`:
+- [x] 5. Envelope, Producer and Consumer in `_stage` (design §6.2)
+  - [x] 5.1 Write `tests/_stage/test_producer_consumer.py`:
     - `Producer.send` waits until the consumer takes the envelope (no buffer);
     - envelopes arrive in send order;
     - closing the producer ends the consumer's `async for`;
     - `Envelope.with_message` keeps the carrier and the message index.
-  - [ ] 5.2 Implement `src/yapypl/_stage/_envelope.py`, `_producer.py` and `_consumer.py`. Only `_producer.py` and `_consumer.py` use the AnyIO stream API.
-  - [ ] 5.3 Verify: V.
+  - [x] 5.2 Implement `src/yapypl/_stage/_envelope.py`, `_producer.py` and `_consumer.py`. Only `_producer.py` and `_consumer.py` use the AnyIO stream API.
+  - [x] 5.3 Verify: V.
   - _Requirements: 3.2, 3.5, 3.6, 3.7, 6.3, 6.4_
 
 - [ ] 6. Run control, the Stage base and the processor stage (design §6.1, §6.4, §6.5, §8.3)
