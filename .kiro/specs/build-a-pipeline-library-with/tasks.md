@@ -210,15 +210,15 @@ Then a review of the changed code against Requirement 13: every meaningful strin
   - [x] 12.4 Verify: V. Ruff and Pyright now cover `examples/`, with `reportPrivateUsage = error`. Then review that every example imports yapypl only as `from yapypl import ...` and never a private module (design §12): no check covers this rule.
   - _Requirements: 12.1, 12.2, 12.3, 12.4, 12.5_
 
-- [ ] 13. Documentation for tracing and examples (design §13)
-  - [ ] 13.1 Add a **Tracing** section to `README.md`:
+- [x] 13. Documentation for tracing and examples (design §13)
+  - [x] 13.1 Add a **Tracing** section to `README.md`:
     - one trace per feeder message;
     - the outer span and the call spans, and the root trace of `finish()`;
     - the attribute table of design §7.2;
     - how to plug in `format_span`;
     - the note that exception messages written by handlers reach the trace.
-  - [ ] 13.2 Add an **Examples** section to `README.md` listing the three examples in learning order, each with its run command and one line on what it adds to the previous one.
-  - [ ] 13.3 Verify:
+  - [x] 13.2 Add an **Examples** section to `README.md` listing the three examples in learning order, each with its run command and one line on what it adds to the previous one.
+  - [x] 13.3 Verify:
     - V;
     - the three example commands of task 12 still exit with code 0;
     - every README command of design §10.6 runs as documented.
